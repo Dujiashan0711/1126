@@ -1,0 +1,2952 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ruta de Oro · 黃金商路 — 大航海西語策略遊戲</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --parchment: #F4ECD8;
+      --parchment-dark: #E6D7B9;
+      --parchment-deep: #D7C39B;
+      --ink: #3E2723;
+      --ink-light: #5D4037;
+      --gold: #D4AF37;
+      --gold-dark: #9E7B16;
+      --crimson: #8B1E1E;
+      --emerald: #1B5E20;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      background-color: #2B1B17;
+      background-image:
+        radial-gradient(circle at 20% 20%, rgba(212, 175, 55, 0.12) 0%, transparent 45%),
+        radial-gradient(circle at 80% 80%, rgba(139, 30, 30, 0.15) 0%, transparent 45%),
+        repeating-linear-gradient(45deg, rgba(62, 39, 35, 0.35) 0px, rgba(62, 39, 35, 0.35) 2px, transparent 2px, transparent 10px);
+      color: var(--ink);
+      font-family: "Georgia", "Palatino Linotype", "Book Antiqua", "PingFang TC", "Microsoft JhengHei", serif;
+      min-height: 100vh;
+      margin: 0;
+    }
+
+    .parchment-panel {
+      background: linear-gradient(165deg, #FBF6EA 0%, var(--parchment) 55%, var(--parchment-dark) 100%);
+      border: 2px solid var(--gold-dark);
+      box-shadow:
+        0 6px 20px rgba(0, 0, 0, 0.45),
+        inset 0 0 28px rgba(139, 90, 43, 0.18),
+        inset 0 0 0 4px rgba(212, 175, 55, 0.25);
+      border-radius: 10px;
+    }
+
+    .parchment-sub {
+      background: linear-gradient(180deg, rgba(255, 251, 240, 0.8) 0%, rgba(230, 215, 185, 0.65) 100%);
+      border: 1px solid rgba(158, 123, 22, 0.55);
+      border-radius: 8px;
+    }
+
+    .gold-btn {
+      background: linear-gradient(180deg, #E7C860 0%, var(--gold) 55%, #B58E1E 100%);
+      color: #2B1810;
+      border: 1.5px solid #7C5E0B;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.5);
+      transition: transform 0.12s ease, filter 0.12s ease, box-shadow 0.12s ease;
+    }
+
+    .gold-btn:hover:not(:disabled) {
+      filter: brightness(1.06);
+      transform: translateY(-1px);
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.35);
+    }
+
+    .gold-btn:active:not(:disabled) {
+      transform: translateY(1px);
+    }
+
+    .gold-btn:disabled,
+    .action-btn:disabled {
+      opacity: 0.48;
+      cursor: not-allowed;
+      filter: grayscale(0.4);
+    }
+
+    .action-btn {
+      background: linear-gradient(180deg, #FBF6EA 0%, #EADAB9 100%);
+      border: 1.5px solid var(--gold-dark);
+      color: var(--ink);
+      box-shadow: 0 2px 4px rgba(62, 39, 35, 0.18);
+      transition: all 0.15s ease;
+    }
+
+    .action-btn:hover:not(:disabled) {
+      background: linear-gradient(180deg, #FFFDF7 0%, #F2DFB4 100%);
+      border-color: var(--crimson);
+      transform: translateY(-1px);
+      box-shadow: 0 4px 10px rgba(62, 39, 35, 0.25);
+    }
+
+    .wax-seal {
+      background: radial-gradient(circle at 35% 30%, #C62828 0%, #8B1E1E 65%, #5A1010 100%);
+      color: #FBF6EA;
+      border: 2px solid #D4AF37;
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.4);
+    }
+
+    .guild-seal {
+      background: radial-gradient(circle at 35% 30%, #2E7D32 0%, #1B5E20 70%, #0D3B12 100%);
+      color: #FFF8E1;
+      border: 2px solid #D4AF37;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+    }
+
+    .speak-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 8px;
+      border-radius: 9999px;
+      background: rgba(212, 175, 55, 0.22);
+      border: 1px solid rgba(158, 123, 22, 0.6);
+      color: var(--ink);
+      font-size: 0.78rem;
+      cursor: pointer;
+      transition: background 0.15s ease, transform 0.1s ease;
+    }
+
+    .speak-pill:hover {
+      background: rgba(212, 175, 55, 0.42);
+      transform: scale(1.03);
+    }
+
+    .stress-hint {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.72rem;
+      color: #6D4C41;
+      background: rgba(62, 39, 35, 0.08);
+      padding: 1px 6px;
+      border-radius: 4px;
+    }
+
+    .map-city-node {
+      cursor: pointer;
+      transition: transform 0.2s ease;
+    }
+
+    .map-city-node:hover {
+      filter: drop-shadow(0 0 6px rgba(212, 175, 55, 0.85));
+    }
+
+    @keyframes pulseRing {
+      0% { transform: scale(0.92); opacity: 0.9; }
+      50% { transform: scale(1.12); opacity: 0.4; }
+      100% { transform: scale(0.92); opacity: 0.9; }
+    }
+
+    .caravan-pulse {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: pulseRing 2s infinite ease-in-out;
+    }
+
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(10px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .modal-card {
+      animation: fadeSlideUp 0.22s ease-out;
+    }
+
+    /* Custom scrollbar for chronicle & modals */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: rgba(62, 39, 35, 0.08);
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(158, 123, 22, 0.55);
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(158, 123, 22, 0.8);
+    }
+  </style>
+</head>
+<body class="p-2 md:p-4">
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="fixed top-4 right-4 z-[90] flex flex-col gap-2 max-w-sm pointer-events-none"></div>
+
+  <!-- Main Application Shell -->
+  <div id="app" class="max-w-7xl mx-auto hidden flex-col gap-3">
+    <!-- Top HUD -->
+    <header class="parchment-panel px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div id="hud-leader-avatar" class="w-12 h-12 rounded-full border-2 border-[#D4AF37] bg-[#E8DCC0] overflow-hidden flex items-center justify-center shrink-0"></div>
+        <div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <h1 class="text-lg md:text-xl font-bold tracking-wide text-[#3E2723]">Ruta de Oro · 黃金商路</h1>
+            <span id="hud-scenario-badge" class="text-xs px-2 py-0.5 rounded bg-[#3E2723] text-[#F4ECD8]"></span>
+          </div>
+          <div class="text-xs text-[#5D4037] flex items-center gap-2 flex-wrap mt-0.5">
+            <span id="hud-leader-name" class="font-semibold"></span>
+            <span>•</span>
+            <span id="hud-turn-label" class="font-bold text-[#8B1E1E]"></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Resource Stats -->
+      <div class="flex flex-wrap items-center gap-2 md:gap-3">
+        <div class="parchment-sub px-3 py-1.5 flex items-center gap-1.5" title="目標：累積 10,000 金幣">
+          <span>🪙</span>
+          <div>
+            <div class="text-[10px] uppercase tracking-wider text-[#5D4037]">Oro 金幣</div>
+            <div id="hud-oro" class="text-sm font-bold text-[#7C5E0B]">0</div>
+          </div>
+        </div>
+        <div class="parchment-sub px-3 py-1.5 flex items-center gap-1.5">
+          <span>📦</span>
+          <div>
+            <div class="text-[10px] uppercase tracking-wider text-[#5D4037]">Carga 貨艙</div>
+            <div id="hud-carga" class="text-sm font-bold">0 / 0</div>
+          </div>
+        </div>
+        <div class="parchment-sub px-3 py-1.5 flex items-center gap-1.5">
+          <span>🥖</span>
+          <div>
+            <div class="text-[10px] uppercase tracking-wider text-[#5D4037]">Provisiones 糧草</div>
+            <div id="hud-rations" class="text-sm font-bold">0</div>
+          </div>
+        </div>
+        <div class="parchment-sub px-3 py-1.5 flex items-center gap-1.5">
+          <span>👑</span>
+          <div>
+            <div class="text-[10px] uppercase tracking-wider text-[#5D4037]">Fama 聲望</div>
+            <div id="hud-fama" class="text-sm font-bold">0</div>
+          </div>
+        </div>
+        <div class="parchment-sub px-3 py-1.5 flex items-center gap-1.5">
+          <span>🏛️</span>
+          <div>
+            <div class="text-[10px] uppercase tracking-wider text-[#5D4037]">Sucursales 分部</div>
+            <div id="hud-branches" class="text-sm font-bold text-[#1B5E20]">0 / 5</div>
+          </div>
+        </div>
+        <div class="parchment-sub px-3 py-1.5 flex items-center gap-1.5">
+          <span>⚡</span>
+          <div>
+            <div class="text-[10px] uppercase tracking-wider text-[#5D4037]">Acción 行動力</div>
+            <div id="hud-ap" class="text-sm font-bold flex items-center gap-1"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Audio & Utility Buttons -->
+      <div class="flex items-center gap-2">
+        <button id="btn-notebook" class="action-btn px-2.5 py-1.5 rounded text-xs font-semibold flex items-center gap-1" title="查看已解鎖西語句卡與實用詞彙">
+          📖 Cuaderno 筆記
+        </button>
+        <button id="btn-voice-dialect" class="action-btn px-2.5 py-1.5 rounded text-xs font-semibold" title="切換西語口音 (西班牙 / 墨西哥)">
+          🗣️ es-ES
+        </button>
+        <button id="btn-mute" class="action-btn px-2.5 py-1.5 rounded text-xs font-semibold" title="開啟或靜音 8-bit 復古音樂與音效">
+          🔊 音樂: 開
+        </button>
+        <button id="btn-restart" class="action-btn px-2.5 py-1.5 rounded text-xs font-semibold text-[#8B1E1E]" title="重新開始新局">
+          🔄 重開
+        </button>
+      </div>
+    </header>
+
+    <!-- Main 2-Column Workspace -->
+    <main class="grid grid-cols-1 lg:grid-cols-12 gap-3">
+      <!-- Left: Strategic Map & Chronicle -->
+      <section class="lg:col-span-7 flex flex-col gap-3">
+        <!-- Map Panel -->
+        <div class="parchment-panel p-3 md:p-4">
+          <div class="flex items-center justify-between mb-2 flex-wrap gap-2">
+            <div class="flex items-center gap-2">
+              <h2 class="text-base md:text-lg font-bold">🗺️ Mapa de la Ruta · 黃金商路圖</h2>
+              <button onclick="SpeechEngine.speak('Mapa de la ruta')" class="speak-pill">🔊 <span class="stress-hint">MA-pa</span></button>
+            </div>
+            <div class="text-xs text-[#5D4037] flex items-center gap-3">
+              <span>🟡 目前位置</span>
+              <span>🏛️ 商會分部 (好感100%)</span>
+              <span class="hidden sm:inline">💡 點擊相鄰城鎮可出征</span>
+            </div>
+          </div>
+
+          <div class="relative rounded-lg overflow-hidden border border-[#9E7B16]/60 bg-[#EDE0C4]">
+            <svg id="strategy-map" viewBox="0 0 760 440" class="w-full h-auto block select-none" role="img" aria-label="黃金商路戰略地圖">
+              <defs>
+                <radialGradient id="oceanGrad" cx="40%" cy="40%" r="75%">
+                  <stop offset="0%" stop-color="#E7D8B6" />
+                  <stop offset="100%" stop-color="#D4BE92" />
+                </radialGradient>
+                <pattern id="gridPattern" width="40" height="40" patternUnits="userSpaceOnUse">
+                  <path d="M 40 0 L 0 0 0 40" fill="none" stroke="rgba(93, 64, 55, 0.08)" stroke-width="1"/>
+                </pattern>
+                <filter id="softShadow" x="-20%" y="-20%" width="140%" height="140%">
+                  <feDropShadow dx="1" dy="2" stdDeviation="2" flood-color="#3E2723" flood-opacity="0.3"/>
+                </filter>
+              </defs>
+
+              <!-- Parchment Ocean & Grid -->
+              <rect width="760" height="440" fill="url(#oceanGrad)" />
+              <rect width="760" height="440" fill="url(#gridPattern)" />
+
+              <!-- Decorative Landmass Silhouettes (Stylized Iberian, Caribbean, South America) -->
+              <!-- Iberia / Europe top-right -->
+              <path d="M 595,30 C 645,25 705,40 735,75 C 745,115 715,155 660,160 C 615,165 580,130 575,90 C 570,55 580,35 595,30 Z"
+                    fill="#DFCA9F" stroke="#9E7B16" stroke-width="1.5" opacity="0.85" />
+              <text x="660" y="52" text-anchor="middle" font-size="10" fill="#795548" font-style="italic">Península Ibérica</text>
+
+              <!-- Caribbean Islands -->
+              <path d="M 185,128 C 235,112 295,120 325,144 C 305,162 250,165 200,152 Z"
+                    fill="#DFCA9F" stroke="#9E7B16" stroke-width="1.5" opacity="0.9" />
+              <path d="M 332,148 C 355,144 375,154 365,166 C 345,170 330,160 332,148 Z"
+                    fill="#DFCA9F" stroke="#9E7B16" stroke-width="1.2" opacity="0.85" />
+              <text x="265" y="108" text-anchor="middle" font-size="10" fill="#795548" font-style="italic">Mar Caribe</text>
+
+              <!-- South America / Andes -->
+              <path d="M 130,220 C 195,198 300,205 360,248 C 405,280 390,340 340,390 C 295,430 235,432 195,412 C 155,392 120,345 110,295 C 102,255 112,232 130,220 Z"
+                    fill="#DFCA9F" stroke="#9E7B16" stroke-width="1.5" opacity="0.88" />
+              <!-- Stylized Andes mountain ridge -->
+              <path d="M 160,260 L 175,242 L 190,260 M 192,285 L 208,265 L 224,285 M 230,320 L 246,300 L 262,320 M 242,358 L 258,338 L 274,358"
+                    fill="none" stroke="#8D6E63" stroke-width="1.6" stroke-linecap="round" opacity="0.65" />
+              <text x="355" y="382" text-anchor="middle" font-size="10" fill="#795548" font-style="italic">Cordillera de los Andes</text>
+
+              <!-- Decorative Compass Rose -->
+              <g transform="translate(75, 365)" opacity="0.72">
+                <circle cx="0" cy="0" r="34" fill="none" stroke="#8D6E63" stroke-width="1" stroke-dasharray="3,3"/>
+                <polygon points="0,-32 6,-6 32,0 6,6 0,32 -6,6 -32,0 -6,-6" fill="#D4AF37" stroke="#3E2723" stroke-width="1"/>
+                <polygon points="0,-32 6,-6 0,0" fill="#8B1E1E"/>
+                <text x="0" y="-36" text-anchor="middle" font-size="10" font-weight="bold" fill="#3E2723">N</text>
+                <text x="0" y="45" text-anchor="middle" font-size="9" fill="#5D4037">S</text>
+                <text x="41" y="3" text-anchor="middle" font-size="9" fill="#5D4037">E</text>
+                <text x="-41" y="3" text-anchor="middle" font-size="9" fill="#5D4037">O</text>
+              </g>
+
+              <!-- Dynamic Route Lines & City Nodes injected by JS -->
+              <g id="map-routes-layer"></g>
+              <g id="map-cities-layer"></g>
+            </svg>
+          </div>
+        </div>
+
+        <!-- Cargo & Chronicle Row -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+          <!-- Caravan Inventory -->
+          <div class="parchment-panel p-3">
+            <div class="flex items-center justify-between mb-2">
+              <h3 class="text-sm font-bold">🎒 Inventario · 商隊貨艙</h3>
+              <button onclick="SpeechEngine.speak('Inventario')" class="speak-pill">🔊 <span class="stress-hint">in-ven-TA-rio</span></button>
+            </div>
+            <div id="cargo-list" class="grid grid-cols-2 gap-2 text-xs"></div>
+          </div>
+
+          <!-- Chronicle Log -->
+          <div class="parchment-panel p-3 flex flex-col">
+            <div class="flex items-center justify-between mb-2">
+              <h3 class="text-sm font-bold">📜 Crónica · 商隊航海日誌</h3>
+              <span class="text-[11px] text-[#5D4037]">目標：5分部 + 10,000 Oro</span>
+            </div>
+            <div id="chronicle-log" class="flex-1 max-h-40 overflow-y-auto space-y-1.5 text-xs pr-1"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right: City Status, Prices, and Command Deck -->
+      <aside class="lg:col-span-5 flex flex-col gap-3">
+        <!-- Current City Card -->
+        <div class="parchment-panel p-4">
+          <div class="flex items-start justify-between gap-2 border-b border-[#9E7B16]/40 pb-3">
+            <div>
+              <div class="flex items-center gap-2 flex-wrap">
+                <span id="city-flag" class="text-2xl"></span>
+                <h2 id="city-title" class="text-xl font-bold text-[#3E2723]"></h2>
+                <button id="city-speak-btn" class="speak-pill">🔊 <span id="city-stress" class="stress-hint"></span></button>
+              </div>
+              <p id="city-desc" class="text-xs text-[#5D4037] mt-1"></p>
+            </div>
+            <div id="city-branch-badge" class="shrink-0"></div>
+          </div>
+
+          <!-- Prosperity & Governor Affinity -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 my-3">
+            <div class="parchment-sub p-2.5">
+              <div class="text-[11px] text-[#5D4037]">Prosperidad · 城鎮繁榮度</div>
+              <div id="city-prosperity" class="text-sm font-bold mt-0.5"></div>
+              <div id="city-specialty" class="text-[11px] text-[#1B5E20] font-semibold mt-1"></div>
+            </div>
+            <div class="parchment-sub p-2.5">
+              <div class="flex items-center justify-between">
+                <span class="text-[11px] text-[#5D4037]">Gobernador · 總督好感度</span>
+                <span id="city-affinity-pct" class="text-xs font-bold text-[#8B1E1E]">0%</span>
+              </div>
+              <div id="city-governor-name" class="text-xs font-bold mt-0.5"></div>
+              <div class="w-full h-2.5 bg-[#3E2723]/15 rounded-full overflow-hidden mt-1.5 border border-[#9E7B16]/40">
+                <div id="city-affinity-bar" class="h-full bg-gradient-to-r from-[#D4AF37] to-[#1B5E20] transition-all duration-300" style="width: 0%"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Local Market Price Ticker -->
+          <div>
+            <div class="flex items-center justify-between mb-1.5">
+              <span class="text-xs font-bold text-[#3E2723]">📊 Precios del Mercado · 本月特產行情</span>
+              <span class="text-[10px] text-[#5D4037]">點擊「貿易」買賣</span>
+            </div>
+            <div id="city-price-ticker" class="grid grid-cols-2 gap-2 text-xs"></div>
+          </div>
+        </div>
+
+        <!-- Command Deck (Three Kingdoms III Style) -->
+        <div class="parchment-panel p-4 flex-1 flex flex-col justify-between gap-3">
+          <div>
+            <div class="flex items-center justify-between mb-2.5">
+              <h3 class="text-base font-bold">⚔️ Órdenes del Mes · 本月指令</h3>
+              <span id="ap-hint" class="text-xs font-semibold text-[#8B1E1E]"></span>
+            </div>
+
+            <div class="grid grid-cols-1 gap-2">
+              <!-- Comerciar -->
+              <button id="cmd-trade" class="action-btn p-3 rounded-lg flex items-center justify-between text-left">
+                <div class="flex items-center gap-2.5">
+                  <span class="text-2xl">⚖️</span>
+                  <div>
+                    <div class="font-bold text-sm flex items-center gap-2 flex-wrap">
+                      <span>Comerciar · 貿易</span>
+                      <span class="stress-hint">co-mer-CIAR</span>
+                    </div>
+                    <div class="text-[11px] text-[#5D4037]">低買高賣可可、白銀、香料與咖啡豆，補充糧草</div>
+                  </div>
+                </div>
+                <span class="text-xs font-bold px-2 py-0.5 rounded bg-[#D4AF37]/30 border border-[#9E7B16]/50 shrink-0">1 AP</span>
+              </button>
+
+              <!-- Viajar -->
+              <button id="cmd-travel" class="action-btn p-3 rounded-lg flex items-center justify-between text-left">
+                <div class="flex items-center gap-2.5">
+                  <span class="text-2xl">⛵</span>
+                  <div>
+                    <div class="font-bold text-sm flex items-center gap-2 flex-wrap">
+                      <span>Viajar · 出征遠行</span>
+                      <span class="stress-hint">via-JAR</span>
+                    </div>
+                    <div class="text-[11px] text-[#5D4037]">消耗糧草與金幣前往相鄰城鎮，途中遇旅人或海關</div>
+                  </div>
+                </div>
+                <span class="text-xs font-bold px-2 py-0.5 rounded bg-[#D4AF37]/30 border border-[#9E7B16]/50 shrink-0">1 AP</span>
+              </button>
+
+              <!-- Diplomacia -->
+              <button id="cmd-diplomacy" class="action-btn p-3 rounded-lg flex items-center justify-between text-left">
+                <div class="flex items-center gap-2.5">
+                  <span class="text-2xl">🤝</span>
+                  <div>
+                    <div class="font-bold text-sm flex items-center gap-2 flex-wrap">
+                      <span>Diplomacia · 外交會見</span>
+                      <span class="stress-hint">di-plo-MA-cia</span>
+                    </div>
+                    <div class="text-[11px] text-[#5D4037]">以正確西語對話提升總督好感，滿 100% 建商會分部</div>
+                  </div>
+                </div>
+                <span class="text-xs font-bold px-2 py-0.5 rounded bg-[#D4AF37]/30 border border-[#9E7B16]/50 shrink-0">1 AP</span>
+              </button>
+
+              <!-- La Academia -->
+              <button id="cmd-academy" class="action-btn p-3 rounded-lg flex items-center justify-between text-left border-[#1B5E20]/60">
+                <div class="flex items-center gap-2.5">
+                  <span class="text-2xl">🎓</span>
+                  <div>
+                    <div class="font-bold text-sm flex items-center gap-2 flex-wrap">
+                      <span>La Academia · 商會學院</span>
+                      <span class="stress-hint">a-ca-DE-mia</span>
+                    </div>
+                    <div class="text-[11px] text-[#1B5E20] font-medium">西語 A1 情境測驗！每答對 1 題獎 +150 金幣 & +5 聲望</div>
+                  </div>
+                </div>
+                <span id="academy-badge" class="text-xs font-bold px-2 py-0.5 rounded bg-[#1B5E20]/15 text-[#1B5E20] border border-[#1B5E20]/40 shrink-0">0 AP · 未修</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Emergency Supply (only visible if stranded) + End Turn -->
+          <div class="flex flex-col gap-2 pt-2 border-t border-[#9E7B16]/40">
+            <button id="cmd-emergency-aid" class="hidden action-btn px-3 py-2 rounded-lg text-xs font-bold text-[#8B1E1E] border-[#8B1E1E]">
+              🆘 Solicitar Ayuda · 商會緊急補給 (+8 糧草 · +100 金幣，限困境時使用)
+            </button>
+            <button id="cmd-end-turn" class="gold-btn w-full py-3 px-4 rounded-lg font-bold text-base flex items-center justify-center gap-2">
+              <span>📅 Terminar Mes · 結束本月進入下月</span>
+              <span class="stress-hint bg-white/40">ter-mi-NAR mes</span>
+            </button>
+          </div>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- OVERLAY MODALS -->
+  <!-- ========================================================= -->
+
+  <!-- 1. Start / Setup Screen -->
+  <div id="modal-setup" class="fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-3 overflow-y-auto">
+    <div class="parchment-panel modal-card max-w-4xl w-full p-5 md:p-7 my-auto">
+      <div class="text-center border-b-2 border-[#D4AF37] pb-4 mb-5">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#8B1E1E] text-[#F4ECD8] text-xs font-bold mb-2">
+          <span>⚓ 大航海策略 × 西班牙文 A1 沉浸學習</span>
+        </div>
+        <h1 class="text-3xl md:text-4xl font-bold text-[#3E2723] tracking-wider">Ruta de Oro · 黃金商路</h1>
+        <p class="text-sm text-[#5D4037] mt-1">
+          在 36 回合（3 年）內於 5 座城鎮建立商會分部，並累積 10,000 金幣（Oro），成為橫跨大西洋與安第斯的商業霸主！
+        </p>
+        <div class="mt-2 flex items-center justify-center gap-2 flex-wrap">
+          <button onclick="SpeechEngine.speak('¡Hola! Bienvenidos a la Ruta de Oro')" class="speak-pill">
+            🔊 ¡Hola! 你好 <span class="stress-hint">O-la</span>
+          </button>
+          <button onclick="SpeechEngine.speak('Muchas gracias')" class="speak-pill">
+            🔊 Gracias 謝謝 <span class="stress-hint">GRA-cias</span>
+          </button>
+          <button onclick="SpeechEngine.speak('Perdón, disculpe')" class="speak-pill">
+            🔊 Perdón 抱歉 <span class="stress-hint">per-DÓN</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Step 1: Scenario Selection -->
+      <div class="mb-5">
+        <h2 class="text-base font-bold mb-2 flex items-center gap-2">
+          <span>🗺️ 1. 選擇劇本 · Escenario</span>
+          <span class="stress-hint">es-ce-NA-rio</span>
+        </h2>
+        <div id="setup-scenarios" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+      </div>
+
+      <!-- Step 2: Leader Selection -->
+      <div class="mb-6">
+        <h2 class="text-base font-bold mb-2 flex items-center gap-2">
+          <span>🧭 2. 選擇商隊領袖 · Líder</span>
+          <span class="stress-hint">LÍ-der</span>
+        </h2>
+        <div id="setup-leaders" class="grid grid-cols-1 md:grid-cols-3 gap-3"></div>
+      </div>
+
+      <div class="flex flex-col sm:flex-row items-center justify-between gap-3 pt-3 border-t border-[#9E7B16]/40">
+        <div class="text-xs text-[#5D4037]">
+          🎵 內建 Web Audio 8-bit 復古吉他配樂 & 原生西語發音（支援離線單頁運行）
+        </div>
+        <button id="btn-start-game" class="gold-btn px-7 py-3 rounded-lg font-bold text-base w-full sm:w-auto">
+          ⛵ ¡Comenzar! 啟航遠征
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. Market Modal (Comerciar) -->
+  <div id="modal-trade" class="fixed inset-0 z-40 bg-black/70 hidden items-center justify-center p-3 overflow-y-auto">
+    <div class="parchment-panel modal-card max-w-2xl w-full p-5 my-auto">
+      <div class="flex items-center justify-between border-b border-[#9E7B16]/50 pb-3 mb-3">
+        <div>
+          <h2 class="text-xl font-bold flex items-center gap-2">
+            <span>⚖️ Mercado · 城鎮市集</span>
+            <button onclick="SpeechEngine.speak('¿Cuánto cuesta?')" class="speak-pill">🔊 ¿Cuánto cuesta? 多少錢 <span class="stress-hint">CUÁN-to CUES-ta</span></button>
+          </h2>
+          <p id="trade-city-subtitle" class="text-xs text-[#5D4037] mt-0.5"></p>
+        </div>
+        <button onclick="UI.closeModal('modal-trade')" class="action-btn px-3 py-1 rounded text-xs font-bold">✕ Cerrar 關閉</button>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-between gap-2 parchment-sub px-3 py-2 mb-3 text-xs">
+        <span>🪙 持有金幣：<strong id="trade-oro" class="text-[#7C5E0B]">0</strong></span>
+        <span>📦 貨艙空間：<strong id="trade-carga">0 / 0</strong></span>
+        <span>🥖 糧草：<strong id="trade-rations">0</strong></span>
+        <span id="trade-ap-note" class="text-[#8B1E1E] font-semibold"></span>
+      </div>
+
+      <div id="trade-goods-list" class="space-y-2.5 max-h-[55vh] overflow-y-auto pr-1"></div>
+
+      <!-- Rations Purchase Row -->
+      <div class="parchment-sub p-3 mt-3 flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <span class="text-2xl">🥖</span>
+          <div>
+            <div class="font-bold text-sm flex items-center gap-1.5">
+              <span>Provisiones · 遠行糧草</span>
+              <button onclick="SpeechEngine.speak('Provisiones, por favor')" class="speak-pill">🔊 <span class="stress-hint">pro-vi-SIO-nes</span></button>
+            </div>
+            <div class="text-xs text-[#5D4037]">固定市價：15 Oro / 份（不佔貨艙空間）</div>
+          </div>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <button onclick="Game.buyRations(5)" class="action-btn px-2.5 py-1.5 rounded text-xs font-bold">+5 糧草 (75 Oro)</button>
+          <button onclick="Game.buyRations(10)" class="action-btn px-2.5 py-1.5 rounded text-xs font-bold">+10 糧草 (150 Oro)</button>
+        </div>
+      </div>
+
+      <div class="mt-4 flex justify-end">
+        <button onclick="UI.closeModal('modal-trade')" class="gold-btn px-5 py-2 rounded font-bold text-sm">✓ 完成交易</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3. Travel Modal (Viajar) -->
+  <div id="modal-travel" class="fixed inset-0 z-40 bg-black/70 hidden items-center justify-center p-3 overflow-y-auto">
+    <div class="parchment-panel modal-card max-w-xl w-full p-5 my-auto">
+      <div class="flex items-center justify-between border-b border-[#9E7B16]/50 pb-3 mb-3">
+        <div>
+          <h2 class="text-xl font-bold flex items-center gap-2">
+            <span>⛵ Viajar · 商隊出征</span>
+            <button onclick="SpeechEngine.speak('¡Buen viaje!')" class="speak-pill">🔊 ¡Buen viaje! 一路順風 <span class="stress-hint">buen VIA-je</span></button>
+          </h2>
+          <p class="text-xs text-[#5D4037] mt-0.5">選擇相鄰城鎮出發（消耗 1 AP、糧草與路費，途中可能觸發隨機事件）</p>
+        </div>
+        <button onclick="UI.closeModal('modal-travel')" class="action-btn px-3 py-1 rounded text-xs font-bold">✕ Cerrar 關閉</button>
+      </div>
+
+      <div id="travel-destinations" class="space-y-2.5"></div>
+    </div>
+  </div>
+
+  <!-- 4. Travel Event Modal -->
+  <div id="modal-event" class="fixed inset-0 z-50 bg-black/75 hidden items-center justify-center p-3 overflow-y-auto">
+    <div class="parchment-panel modal-card max-w-lg w-full p-5 my-auto">
+      <div class="flex items-center gap-2 mb-2">
+        <span id="event-icon" class="text-3xl"></span>
+        <div>
+          <span id="event-type-tag" class="text-[11px] font-bold px-2 py-0.5 rounded bg-[#8B1E1E] text-[#F4ECD8]"></span>
+          <h2 id="event-title" class="text-lg font-bold mt-0.5"></h2>
+        </div>
+      </div>
+      <p id="event-desc" class="text-sm text-[#3E2723] leading-relaxed parchment-sub p-3 mb-3"></p>
+      <div id="event-choices" class="space-y-2"></div>
+      <div id="event-result" class="hidden mt-3 p-3 rounded border text-sm"></div>
+      <div id="event-continue-wrap" class="hidden mt-4 flex justify-end">
+        <button onclick="UI.closeModal('modal-event')" class="gold-btn px-5 py-2 rounded font-bold text-sm">繼續商路 →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 5. Diplomacy Modal (Diplomacia) -->
+  <div id="modal-diplomacy" class="fixed inset-0 z-40 bg-black/70 hidden items-center justify-center p-3 overflow-y-auto">
+    <div class="parchment-panel modal-card max-w-xl w-full p-5 my-auto">
+      <div class="flex items-center justify-between border-b border-[#9E7B16]/50 pb-3 mb-3">
+        <div>
+          <h2 class="text-xl font-bold flex items-center gap-2">
+            <span>🤝 Diplomacia · 總督府外交</span>
+            <button onclick="SpeechEngine.speak('Mucho gusto')" class="speak-pill">🔊 Mucho gusto <span class="stress-hint">MU-cho GUS-to</span></button>
+          </h2>
+          <p class="text-xs text-[#5D4037]">使用恰當的西班牙文 A1 禮貌用語，贏得總督信任與商會特許！</p>
+        </div>
+        <button id="diplomacy-close-btn" onclick="UI.closeModal('modal-diplomacy')" class="action-btn px-3 py-1 rounded text-xs font-bold">✕ 離開</button>
+      </div>
+
+      <div class="flex items-center gap-3 parchment-sub p-3 mb-3">
+        <div id="diplo-gov-avatar" class="w-14 h-14 rounded-full border-2 border-[#D4AF37] bg-[#E8DCC0] shrink-0 overflow-hidden flex items-center justify-center"></div>
+        <div class="flex-1">
+          <div class="flex items-center justify-between">
+            <span id="diplo-gov-name" class="font-bold text-sm"></span>
+            <span id="diplo-affinity-text" class="text-xs font-bold text-[#8B1E1E]"></span>
+          </div>
+          <div id="diplo-prompt-es" class="text-sm font-bold text-[#3E2723] mt-1 flex items-center gap-2 flex-wrap"></div>
+          <div id="diplo-prompt-zh" class="text-xs text-[#5D4037] mt-0.5"></div>
+        </div>
+      </div>
+
+      <div id="diplo-options" class="space-y-2"></div>
+      <div id="diplo-feedback" class="hidden mt-3 p-3 rounded border text-sm"></div>
+      <div id="diplo-done-wrap" class="hidden mt-4 flex justify-end">
+        <button onclick="UI.closeModal('modal-diplomacy')" class="gold-btn px-5 py-2 rounded font-bold text-sm">結束會見 ✓</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 6. La Academia Modal -->
+  <div id="modal-academy" class="fixed inset-0 z-40 bg-black/70 hidden items-center justify-center p-3 overflow-y-auto">
+    <div class="parchment-panel modal-card max-w-2xl w-full p-5 my-auto">
+      <div class="flex items-center justify-between border-b border-[#9E7B16]/50 pb-3 mb-3">
+        <div>
+          <h2 class="text-xl font-bold flex items-center gap-2">
+            <span>🎓 La Academia · 商會西語學院</span>
+            <span class="text-xs px-2 py-0.5 rounded bg-[#1B5E20] text-white">每題答對 +150 Oro / +5 Fama</span>
+          </h2>
+          <p class="text-xs text-[#5D4037] mt-0.5">每回合免費修習 3 題（含情境選擇、西中配對、聽力辨識），不消耗行動力！</p>
+        </div>
+        <button onclick="UI.closeModal('modal-academy')" class="action-btn px-3 py-1 rounded text-xs font-bold">✕ 暫離</button>
+      </div>
+
+      <!-- Progress bar -->
+      <div class="flex items-center justify-between text-xs mb-3">
+        <span id="academy-progress" class="font-bold text-[#3E2723]">第 1 / 3 題</span>
+        <span id="academy-type-badge" class="px-2 py-0.5 rounded bg-[#D4AF37]/30 border border-[#9E7B16]/60 font-semibold"></span>
+      </div>
+
+      <div id="academy-body" class="parchment-sub p-4"></div>
+      <div id="academy-feedback" class="hidden mt-3 p-3 rounded border text-sm"></div>
+
+      <div id="academy-next-wrap" class="hidden mt-4 flex justify-end">
+        <button id="academy-next-btn" class="gold-btn px-5 py-2 rounded font-bold text-sm">下一題 →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 7. Palabra del Mes Modal -->
+  <div id="modal-palabra" class="fixed inset-0 z-50 bg-black/75 hidden items-center justify-center p-3 overflow-y-auto">
+    <div class="parchment-panel modal-card max-w-md w-full p-6 my-auto text-center relative">
+      <div class="wax-seal w-14 h-14 rounded-full flex items-center justify-center mx-auto -mt-10 mb-3 text-2xl">
+        📜
+      </div>
+      <div class="text-xs uppercase tracking-widest text-[#8B1E1E] font-bold">Palabra del Mes · 本月實用句卡</div>
+      <div id="palabra-month-tag" class="text-xs text-[#5D4037] mt-0.5 mb-3"></div>
+
+      <div class="parchment-sub p-4 mb-4">
+        <span id="palabra-category" class="inline-block text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-[#D4AF37]/35 border border-[#9E7B16] mb-2"></span>
+        <div id="palabra-es" class="text-2xl font-bold text-[#3E2723]"></div>
+        <div id="palabra-syllables" class="stress-hint inline-block mt-1.5 text-sm"></div>
+        <div id="palabra-zh" class="text-lg font-bold text-[#8B1E1E] mt-2"></div>
+
+        <button id="palabra-speak-btn" class="gold-btn mt-3 px-4 py-1.5 rounded-full text-xs font-bold inline-flex items-center gap-1.5">
+          🔊 Escuchar 發音示範
+        </button>
+      </div>
+
+      <div class="text-left parchment-sub p-3 text-xs text-[#3E2723] leading-relaxed mb-4">
+        <div class="font-bold text-[#5D4037] mb-1">💡 使用情境說明：</div>
+        <div id="palabra-usage"></div>
+      </div>
+
+      <button onclick="UI.closeModal('modal-palabra')" class="gold-btn w-full py-2.5 rounded-lg font-bold text-sm">
+        ¡Entendido! 收錄至筆記並展開本月行動
+      </button>
+    </div>
+  </div>
+
+  <!-- 8. Cuaderno (Spanish Phrasebook) Modal -->
+  <div id="modal-notebook" class="fixed inset-0 z-40 bg-black/70 hidden items-center justify-center p-3 overflow-y-auto">
+    <div class="parchment-panel modal-card max-w-3xl w-full p-5 my-auto">
+      <div class="flex items-center justify-between border-b border-[#9E7B16]/50 pb-3 mb-3">
+        <div>
+          <h2 class="text-xl font-bold">📖 Cuaderno de Español · 商會西語手冊</h2>
+          <p class="text-xs text-[#5D4037]">點擊任意單字或句卡即可朗讀發音（共收錄已解鎖句卡與核心商務用語）</p>
+        </div>
+        <button onclick="UI.closeModal('modal-notebook')" class="action-btn px-3 py-1 rounded text-xs font-bold">✕ 關閉</button>
+      </div>
+
+      <div id="notebook-filters" class="flex flex-wrap gap-1.5 mb-3"></div>
+      <div id="notebook-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 max-h-[58vh] overflow-y-auto pr-1"></div>
+    </div>
+  </div>
+
+  <!-- 9. Victory / Game Over Modal -->
+  <div id="modal-endgame" class="fixed inset-0 z-50 bg-black/80 hidden items-center justify-center p-3 overflow-y-auto">
+    <div class="parchment-panel modal-card max-w-lg w-full p-6 my-auto text-center">
+      <div id="endgame-seal" class="w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-3 text-3xl"></div>
+      <h2 id="endgame-title" class="text-2xl font-bold text-[#3E2723]"></h2>
+      <p id="endgame-subtitle" class="text-sm text-[#5D4037] mt-1 mb-4"></p>
+
+      <div id="endgame-stats" class="parchment-sub p-4 grid grid-cols-2 gap-3 text-left text-xs mb-5"></div>
+
+      <button onclick="Game.openSetup()" class="gold-btn w-full py-3 rounded-lg font-bold text-base">
+        🔄 Nueva Partida · 再戰黃金商路
+      </button>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- GAME DATA & ENGINE -->
+  <!-- ========================================================= -->
+  <script>
+    /**
+     * 結構化遊戲資料區 (Structured Game Data)
+     * 集中管理劇本、領袖、城鎮、商品、月度句卡、學院題庫 (30題)、外交與旅途事件
+     */
+    const GAME_DATA = {
+      SCENARIOS: [
+        {
+          id: "caribe",
+          name: "加勒比海初航",
+          nameEs: "Travesía del Caribe",
+          stress: "tra-ve-SÍ-a del ca-RI-be",
+          difficulty: "新手推薦 · Fácil",
+          startCity: "habana",
+          travelCostMult: 0.8,
+          volatility: 0.18,
+          initialAffinity: 20,
+          startCityBonusAffinity: 20,
+          description: "從繁榮的哈瓦那港口啟程，航線距離較近、糧草消耗低、物價溫和，各城鎮總督對新商會友善（起始好感 20%）。"
+        },
+        {
+          id: "andes",
+          name: "安第斯山脈遠征",
+          nameEs: "Expedición a los Andes",
+          stress: "ex-pe-di-CIÓN a los AN-des",
+          difficulty: "進階挑戰 · Difícil",
+          startCity: "lima",
+          travelCostMult: 1.25,
+          volatility: 0.42,
+          initialAffinity: 0,
+          startCityBonusAffinity: 20,
+          description: "深入南美高原重鎮利馬與庫斯科！遠征路費與糧草消耗較高，但各地特產物價波動劇烈，低買高賣利潤驚人。"
+        }
+      ],
+
+      LEADERS: [
+        {
+          id: "mateo",
+          name: "馬特奧·瓦爾迪維亞",
+          nameEs: "Mateo Valdivia",
+          title: "均衡商會長 · Mercader",
+          quoteEs: "¡Buenos días! El comercio une al mundo.",
+          quoteZh: "早安！貿易連結整個世界。",
+          oro: 1500,
+          carga: 36,
+          fama: 20,
+          rations: 22,
+          trait: "各項能力均衡，適合穩健開局與多線套利。",
+          palette: { bg: "#D7B889", coat: "#5D4037", hair: "#2B1B17", accent: "#D4AF37", hat: "tricorn" }
+        },
+        {
+          id: "lucia",
+          name: "露西婭·門多薩",
+          nameEs: "Lucía Mendoza",
+          title: "遠洋女艦長 · Capitana",
+          quoteEs: "¡Buen viaje! Mi barco lleva grandes sueños.",
+          quoteZh: "一路順風！我的船載滿遠大夢想。",
+          oro: 1200,
+          carga: 52,
+          fama: 15,
+          rations: 28,
+          trait: "擁有超大貨艙 (52) 與充足糧草，擅長大宗商品跨海暴利貿易。",
+          palette: { bg: "#C5D1C8", coat: "#1B5E20", hair: "#4E271E", accent: "#E7C860", hat: "bandana" }
+        },
+        {
+          id: "sebastian",
+          name: "塞巴斯蒂安·維加",
+          nameEs: "Sebastián Vega",
+          title: "皇家外交官 · Diplomático",
+          quoteEs: "Mucho gusto, es un honor conocerle.",
+          quoteZh: "很高興認識您，這是我的榮幸。",
+          oro: 1850,
+          carga: 28,
+          fama: 35,
+          rations: 20,
+          trait: "起始資金與聲望 (35) 最高，外交會見可獲得額外總督好感加成。",
+          palette: { bg: "#DFC4B8", coat: "#8B1E1E", hair: "#3E2723", accent: "#D4AF37", hat: "plume" }
+        }
+      ],
+
+      GOODS: [
+        { id: "cacao", name: "可可", nameEs: "Cacao", stress: "ca-CA-o", icon: "🍫", basePrice: 60 },
+        { id: "cafe", name: "咖啡豆", nameEs: "Café", stress: "ca-FÉ", icon: "☕", basePrice: 85 },
+        { id: "especias", name: "香料", nameEs: "Especias", stress: "es-PE-cias", icon: "🌶️", basePrice: 130 },
+        { id: "plata", name: "白銀", nameEs: "Plata", stress: "PLA-ta", icon: "🥈", basePrice: 210 }
+      ],
+
+      RATIONS_PRICE: 15,
+
+      CITIES: [
+        {
+          id: "madrid",
+          name: "馬德里",
+          nameEs: "Madrid",
+          stress: "ma-DRID",
+          flag: "🇪🇸",
+          x: 650,
+          y: 95,
+          prosperity: 5,
+          specialtyText: "低價出口香料 · 高價收購可可與白銀",
+          description: "伊比利亞的皇家商貿樞紐，歐洲貴族對美洲可可、咖啡與白銀需求極旺。",
+          governor: { name: "唐·阿隆索總督", nameEs: "Don Alonso", coat: "#8B1E1E", beard: true },
+          priceMult: { cacao: 1.46, cafe: 1.34, especias: 0.72, plata: 1.42 },
+          routes: [
+            { to: "habana", rations: 8, gold: 120, desc: "橫渡大西洋航線" }
+          ]
+        },
+        {
+          id: "habana",
+          name: "哈瓦那",
+          nameEs: "La Habana",
+          stress: "la ha-BA-na",
+          flag: "🇨🇺",
+          x: 265,
+          y: 145,
+          prosperity: 4,
+          specialtyText: "低價盛產可可與咖啡 · 渴求香料",
+          description: "加勒比海的黃金門戶，溫暖海風孕育優質可可與咖啡豆，船隻往來不絕。",
+          governor: { name: "伊莎貝拉總督", nameEs: "Doña Isabel", coat: "#1B5E20", beard: false },
+          priceMult: { cacao: 0.68, cafe: 0.74, especias: 1.36, plata: 1.18 },
+          routes: [
+            { to: "madrid", rations: 8, gold: 120, desc: "大西洋東行航線" },
+            { to: "lima", rations: 6, gold: 90, desc: "巴拿馬地峽南下航線" }
+          ]
+        },
+        {
+          id: "lima",
+          name: "利馬",
+          nameEs: "Lima",
+          stress: "LI-ma",
+          flag: "🇵🇪",
+          x: 175,
+          y: 268,
+          prosperity: 4,
+          specialtyText: "低價集散白銀 · 高價收購咖啡與香料",
+          description: "太平洋沿岸的繁華總督府，安第斯銀礦匯聚於此等待裝船出海。",
+          governor: { name: "卡洛斯·雷耶斯總督", nameEs: "Don Carlos", coat: "#4A148C", beard: true },
+          priceMult: { cacao: 0.96, cafe: 1.38, especias: 1.32, plata: 0.68 },
+          routes: [
+            { to: "habana", rations: 6, gold: 90, desc: "太平洋北上航線" },
+            { to: "cusco", rations: 4, gold: 55, desc: "安第斯高原石道" },
+            { to: "santiago", rations: 6, gold: 85, desc: "南美海岸商道" }
+          ]
+        },
+        {
+          id: "cusco",
+          name: "庫斯科",
+          nameEs: "Cusco",
+          stress: "CUS-co",
+          flag: "⛰️",
+          x: 280,
+          y: 295,
+          prosperity: 3,
+          specialtyText: "低價開採白銀與可可 · 急需香料",
+          description: "雲端之上的古老石城，高山險峻卻蘊藏豐沛銀脈與山谷可可。",
+          governor: { name: "圖帕克長老總督", nameEs: "Gobernador Túpac", coat: "#B86B11", beard: false },
+          priceMult: { cacao: 0.78, cafe: 1.35, especias: 1.48, plata: 0.64 },
+          routes: [
+            { to: "lima", rations: 4, gold: 55, desc: "下山返回利馬港" },
+            { to: "santiago", rations: 7, gold: 100, desc: "越嶺安第斯山道" }
+          ]
+        },
+        {
+          id: "santiago",
+          name: "聖地亞哥",
+          nameEs: "Santiago",
+          stress: "san-TIA-go",
+          flag: "🇨🇱",
+          x: 232,
+          y: 392,
+          prosperity: 4,
+          specialtyText: "低價批發咖啡與香料 · 高價買入白銀與可可",
+          description: "坐落於雪山腳下的南方重鎮，商旅雲集，咖啡烘焙工坊遍布城區。",
+          governor: { name: "瓦萊麗亞總督", nameEs: "Doña Valeria", coat: "#1565C0", beard: false },
+          priceMult: { cacao: 1.36, cafe: 0.70, especias: 0.82, plata: 1.44 },
+          routes: [
+            { to: "lima", rations: 6, gold: 85, desc: "沿海北上往利馬" },
+            { to: "cusco", rations: 7, gold: 100, desc: "北越安第斯山道" }
+          ]
+        }
+      ],
+
+      PALABRAS_DEL_MES: [
+        { id: "pm01", cat: "打招呼 Saludos", es: "¡Hola!", syllables: "O-la", zh: "你好！", usage: "最通用、親切的打招呼方式，無論早晚、對朋友或商人皆可使用。" },
+        { id: "pm02", cat: "打招呼 Saludos", es: "Buenos días", syllables: "BUE-nos DÍ-as", zh: "早安", usage: "從清晨到中午 12 點前見面時使用，對總督或海關官員說非常得體。" },
+        { id: "pm03", cat: "打招呼 Saludos", es: "Buenas tardes", syllables: "BUE-nas TAR-des", zh: "午安／下午好", usage: "約中午過後至傍晚太陽下山前使用的問候語。" },
+        { id: "pm04", cat: "打招呼 Saludos", es: "Buenas noches", syllables: "BUE-nas NO-ches", zh: "晚安／晚上好", usage: "傍晚天黑後見面問候，或睡前道別時都能使用。" },
+        { id: "pm05", cat: "自我介紹 Presentaciones", es: "Mucho gusto", syllables: "MU-cho GUS-to", zh: "很高興認識你", usage: "初次與各地總督或商會夥伴見面自我介紹後，最經典的禮貌回應。" },
+        { id: "pm06", cat: "自我介紹 Presentaciones", es: "Me llamo Mateo", syllables: "me LLA-mo ma-TE-o", zh: "我叫馬特奧", usage: "自我介紹姓名的標準句型「Me llamo + 你的名字」。" },
+        { id: "pm07", cat: "自我介紹 Presentaciones", es: "Soy comerciante", syllables: "soy co-mer-CIAN-te", zh: "我是商人", usage: "「Soy + 職業/身分」用來介紹自己的身分，在海關盤查時非常實用。" },
+        { id: "pm08", cat: "道謝 Agradecimientos", es: "Muchas gracias", syllables: "MU-chas GRA-cias", zh: "非常感謝", usage: "比單純說 Gracias 更誠懇的道謝，完成大筆交易或受人幫助時必說。" },
+        { id: "pm09", cat: "道謝 Agradecimientos", es: "De nada", syllables: "de NA-da", zh: "不客氣", usage: "當別人對你說 Gracias 時，禮貌且親切地回應「De nada」。" },
+        { id: "pm10", cat: "道歉 Disculpas", es: "Perdón", syllables: "per-DÓN", zh: "抱歉／對不起", usage: "不小心碰撞到路人、打斷別人談話或犯了小錯時使用。" },
+        { id: "pm11", cat: "道歉 Disculpas", es: "Disculpe", syllables: "dis-CUL-pe", zh: "不好意思／請原諒（敬語）", usage: "對長輩、總督或陌生人表達歉意，或想禮貌借過、詢問問題時使用。" },
+        { id: "pm12", cat: "道歉 Disculpas", es: "Lo siento mucho", syllables: "lo SIEN-to MU-cho", zh: "我非常抱歉", usage: "表達較深切歉意時使用，例如貨物延誤或造成對方困擾。" },
+        { id: "pm13", cat: "禮貌與購物 Compras", es: "Por favor", syllables: "por fa-VOR", zh: "請／拜託", usage: "點餐、買貨或請求協助時放在句首或句尾，讓語氣立刻變得非常有禮貌。" },
+        { id: "pm14", cat: "禮貌與購物 Compras", es: "¿Cuánto cuesta?", syllables: "CUÁN-to CUES-ta", zh: "這個多少錢？", usage: "走進市集詢價的必備黃金句型！指著商品說這句就對了。" },
+        { id: "pm15", cat: "禮貌與購物 Compras", es: "Quiero comprar café", syllables: "QUIE-ro com-PRAR ca-FÉ", zh: "我想買咖啡", usage: "「Quiero comprar + 商品」表示「我想購買……」。" },
+        { id: "pm16", cat: "打招呼 Saludos", es: "¿Cómo está usted?", syllables: "CÓ-mo es-TÁ us-TED", zh: "您好嗎？（敬語）", usage: "問候總督或尊長近況時使用的禮貌問句。" },
+        { id: "pm17", cat: "打招呼 Saludos", es: "Muy bien, gracias", syllables: "muy BIEN, GRA-cias", zh: "很好，謝謝", usage: "別人問你「你好嗎」時的標準開心回答。" },
+        { id: "pm18", cat: "道別 Despedidas", es: "¡Adiós!", syllables: "a-DIÓS", zh: "再見！", usage: "結束貿易準備離城時向商家或朋友道別。" },
+        { id: "pm19", cat: "道別 Despedidas", es: "Hasta luego", syllables: "AS-ta LUE-go", zh: "待會見／回頭見", usage: "如果之後還會再回來拜訪同一位總督，說這句比 Adiós 更親切。" },
+        { id: "pm20", cat: "禮貌與購物 Compras", es: "No entiendo", syllables: "no en-TIEN-do", zh: "我聽不懂／不明白", usage: "對方語速太快或聽不清楚價格時，禮貌請對方再說明一次。" },
+        { id: "pm21", cat: "數字 Números", es: "Diez monedas, por favor", syllables: "DIEZ mo-NE-das, por fa-VOR", zh: "請給我十枚金幣（／十個）", usage: "Diez 是數字 10，在市集議價或清點貨物數量時很常聽到。" },
+        { id: "pm22", cat: "數字 Números", es: "Cien kilos de cacao", syllables: "CIEN KI-los de ca-CA-o", zh: "一百公斤可可", usage: "Cien 代表整數 100，大宗批發時用來報數量。" },
+        { id: "pm23", cat: "自我介紹 Presentaciones", es: "Encantado de conocerle", syllables: "en-can-TA-do de co-no-CER-le", zh: "非常榮幸認識您", usage: "男性商人在正式外交場合對總督說的優雅問候（女性則說 Encantada）。" },
+        { id: "pm24", cat: "禮貌與購物 Compras", es: "¡Buen viaje!", syllables: "buen VIA-je", zh: "一路順風！", usage: "送別遠行商隊或旅人時最常說的祝福語。" },
+        { id: "pm25", cat: "禮貌與購物 Compras", es: "Con permiso", syllables: "con per-MI-so", zh: "借過一下／失陪了", usage: "在擁擠的市集穿過人群，或先行離席時使用的禮貌用語。" }
+      ],
+
+      /**
+       * 商會學院題庫 (30 題，涵蓋 A: 情境對話選擇, B: 西中配對, C: 聽力辨識)
+       */
+      ACADEMIA_QUESTIONS: [
+        // --- Type A: Situational Multiple Choice (10 questions) ---
+        {
+          id: "qA01", type: "A", topic: "道歉 Disculpas",
+          prompt: "你在總督府走廊不小心撞到了正在端茶的總督，應該立刻說什麼？",
+          options: [
+            { es: "Disculpe", stress: "dis-CUL-pe", zh: "不好意思／請原諒", correct: true },
+            { es: "De nada", stress: "de NA-da", zh: "不客氣", correct: false },
+            { es: "Adiós", stress: "a-DIÓS", zh: "再見", correct: false }
+          ],
+          explain: "「Disculpe / Perdón」用來道歉；「De nada」是不客氣；「Adiós」是再見。"
+        },
+        {
+          id: "qA02", type: "A", topic: "打招呼 Saludos",
+          prompt: "清晨八點你抵達馬德里港口，見到前來迎接的港口官員，該如何問候？",
+          options: [
+            { es: "Buenas noches", stress: "BUE-nas NO-ches", zh: "晚安", correct: false },
+            { es: "Buenos días", stress: "BUE-nos DÍ-as", zh: "早安", correct: true },
+            { es: "Lo siento", stress: "lo SIEN-to", zh: "我很抱歉", correct: false }
+          ],
+          explain: "上午時段見面應說「Buenos días（早安）」。"
+        },
+        {
+          id: "qA03", type: "A", topic: "道謝 Agradecimientos",
+          prompt: "當地商人熱心送了你一袋補給麵包並說「¡Buen viaje!」，你該如何感謝他？",
+          options: [
+            { es: "Muchas gracias", stress: "MU-chas GRA-cias", zh: "非常感謝", correct: true },
+            { es: "¿Cuánto cuesta?", stress: "CUÁN-to CUES-ta", zh: "多少錢？", correct: false },
+            { es: "Perdón", stress: "per-DÓN", zh: "抱歉", correct: false }
+          ],
+          explain: "受人幫助或收下禮物時，誠懇地說「Muchas gracias（非常感謝）」。"
+        },
+        {
+          id: "qA04", type: "A", topic: "道謝 Agradecimientos",
+          prompt: "總督對你說「Gracias por el cacao（謝謝你的可可）」，你該怎麼禮貌回應「不客氣」？",
+          options: [
+            { es: "Por favor", stress: "por fa-VOR", zh: "請／拜託", correct: false },
+            { es: "De nada", stress: "de NA-da", zh: "不客氣", correct: true },
+            { es: "Mucho gusto", stress: "MU-cho GUS-to", zh: "很高興認識你", correct: false }
+          ],
+          explain: "回應別人的感謝時，標準說法是「De nada（不客氣）」。"
+        },
+        {
+          id: "qA05", type: "A", topic: "自我介紹 Presentaciones",
+          prompt: "你第一次拜訪庫斯科的圖帕克總督，對方自我介紹後，你應該接著說哪一句？",
+          options: [
+            { es: "Mucho gusto", stress: "MU-cho GUS-to", zh: "很高興認識您", correct: true },
+            { es: "Hasta luego", stress: "AS-ta LUE-go", zh: "待會見", correct: false },
+            { es: "No entiendo", stress: "no en-TIEN-do", zh: "我聽不懂", correct: false }
+          ],
+          explain: "初次見面認識新朋友或長官時，最適合說「Mucho gusto（很高興認識你）」。"
+        },
+        {
+          id: "qA06", type: "A", topic: "購物 Compras",
+          prompt: "在哈瓦那市集看到一袋上等咖啡豆，你想問攤販「這個多少錢？」，該怎麼問？",
+          options: [
+            { es: "¿Cómo está?", stress: "CÓ-mo es-TÁ", zh: "你好嗎？", correct: false },
+            { es: "¿Cuánto cuesta?", stress: "CUÁN-to CUES-ta", zh: "多少錢？", correct: true },
+            { es: "¿Dónde está?", stress: "DÓN-de es-TÁ", zh: "在哪裡？", correct: false }
+          ],
+          explain: "購物詢價必學句型：「¿Cuánto cuesta?（這個多少錢？）」。"
+        },
+        {
+          id: "qA07", type: "A", topic: "禮貌 Cortesía",
+          prompt: "在擁擠的利馬市集中，你想禮貌請前面的人借過一下，該說什麼？",
+          options: [
+            { es: "Con permiso", stress: "con per-MI-so", zh: "借過一下／失陪了", correct: true },
+            { es: "Buenas tardes", stress: "BUE-nas TAR-des", zh: "午安", correct: false },
+            { es: "Soy capitán", stress: "soy ca-pi-TÁN", zh: "我是船長", correct: false }
+          ],
+          explain: "從人群中穿過或先行離席時，說「Con permiso（借過一下）」最有禮貌。"
+        },
+        {
+          id: "qA08", type: "A", topic: "自我介紹 Presentaciones",
+          prompt: "海關官員詢問你的姓名與身分，下列哪一句是在介紹自己的名字？",
+          options: [
+            { es: "Me llamo Lucía", stress: "me LLA-mo lu-CÍ-a", zh: "我叫露西婭", correct: true },
+            { es: "Quiero comprar plata", stress: "QUIE-ro com-PRAR PLA-ta", zh: "我想買白銀", correct: false },
+            { es: "Muy bien, gracias", stress: "muy BIEN, GRA-cias", zh: "很好，謝謝", correct: false }
+          ],
+          explain: "「Me llamo + 名字」意思是「我叫做……」。"
+        },
+        {
+          id: "qA09", type: "A", topic: "道歉 Disculpas",
+          prompt: "商隊因為暴風雨比約定晚了兩天送達香料，向買家致歉時最適合說哪一句？",
+          options: [
+            { es: "Lo siento mucho", stress: "lo SIEN-to MU-cho", zh: "我非常抱歉", correct: true },
+            { es: "Encantado", stress: "en-can-TA-do", zh: "很高興認識你", correct: false },
+            { es: "¡Buen viaje!", stress: "buen VIA-je", zh: "一路順風", correct: false }
+          ],
+          explain: "面對較嚴肅的失約或錯誤，使用「Lo siento mucho（我非常抱歉）」最能表達誠意。"
+        },
+        {
+          id: "qA10", type: "A", topic: "打招呼 Saludos",
+          prompt: "下午三點你在聖地亞哥拜會瓦萊麗亞總督，進門時應該怎麼問候？",
+          options: [
+            { es: "Buenos días", stress: "BUE-nos DÍ-as", zh: "早安", correct: false },
+            { es: "Buenas tardes", stress: "BUE-nas TAR-des", zh: "午安／下午好", correct: true },
+            { es: "Buenos noches", stress: "BUE-nos NO-ches", zh: "（錯誤陰陽性）", correct: false }
+          ],
+          explain: "下午時段問候說「Buenas tardes」；注意「noche」是陰性名詞，晚安應為 Buenas noches。"
+        },
+
+        // --- Type B: Spanish-Chinese Matching (10 questions, 3 pairs each) ---
+        {
+          id: "qB01", type: "B", topic: "打招呼 Saludos",
+          prompt: "請將左側的西文問候語與右側正確的中文意思配對：",
+          pairs: [
+            { es: "¡Hola!", stress: "O-la", zh: "你好！" },
+            { es: "Buenos días", stress: "BUE-nos DÍ-as", zh: "早安" },
+            { es: "Buenas noches", stress: "BUE-nas NO-ches", zh: "晚安" }
+          ]
+        },
+        {
+          id: "qB02", type: "B", topic: "道謝與道歉 Cortesía",
+          prompt: "請配對常用的感謝與道歉用語：",
+          pairs: [
+            { es: "Muchas gracias", stress: "MU-chas GRA-cias", zh: "非常感謝" },
+            { es: "De nada", stress: "de NA-da", zh: "不客氣" },
+            { es: "Perdón", stress: "per-DÓN", zh: "抱歉" }
+          ]
+        },
+        {
+          id: "qB03", type: "B", topic: "自我介紹 Presentaciones",
+          prompt: "請配對自我介紹時常用的西班牙文短句：",
+          pairs: [
+            { es: "Me llamo...", stress: "me LLA-mo", zh: "我叫做……" },
+            { es: "Mucho gusto", stress: "MU-cho GUS-to", zh: "很高興認識你" },
+            { es: "Soy comerciante", stress: "soy co-mer-CIAN-te", zh: "我是商人" }
+          ]
+        },
+        {
+          id: "qB04", type: "B", topic: "市集購物 Compras",
+          prompt: "請配對城鎮市集買賣時會用到的用語：",
+          pairs: [
+            { es: "¿Cuánto cuesta?", stress: "CUÁN-to CUES-ta", zh: "多少錢？" },
+            { es: "Por favor", stress: "por fa-VOR", zh: "請／麻煩您" },
+            { es: "Quiero comprar", stress: "QUIE-ro com-PRAR", zh: "我想購買" }
+          ]
+        },
+        {
+          id: "qB05", type: "B", topic: "商會特產 Mercancías",
+          prompt: "請配對黃金商路上最重要的商品名稱：",
+          pairs: [
+            { es: "Cacao", stress: "ca-CA-o", zh: "可可" },
+            { es: "Plata", stress: "PLA-ta", zh: "白銀" },
+            { es: "Especias", stress: "es-PE-cias", zh: "香料" }
+          ]
+        },
+        {
+          id: "qB06", type: "B", topic: "問候與道別 Saludos",
+          prompt: "請配對見面問候與道別的說法：",
+          pairs: [
+            { es: "¿Cómo está?", stress: "CÓ-mo es-TÁ", zh: "您好嗎？" },
+            { es: "Muy bien", stress: "muy BIEN", zh: "非常好" },
+            { es: "Hasta luego", stress: "AS-ta LUE-go", zh: "待會見" }
+          ]
+        },
+        {
+          id: "qB07", type: "B", topic: "基礎數字 Números",
+          prompt: "請配對清點貨物常用的西班牙文數字：",
+          pairs: [
+            { es: "Uno", stress: "U-no", zh: "一 (1)" },
+            { es: "Diez", stress: "DIEZ", zh: "十 (10)" },
+            { es: "Cien", stress: "CIEN", zh: "一百 (100)" }
+          ]
+        },
+        {
+          id: "qB08", type: "B", topic: "禮貌用語 Cortesía",
+          prompt: "請配對商隊遠行必備的禮貌短語：",
+          pairs: [
+            { es: "Disculpe", stress: "dis-CUL-pe", zh: "不好意思（敬語）" },
+            { es: "Con permiso", stress: "con per-MI-so", zh: "借過一下" },
+            { es: "¡Buen viaje!", stress: "buen VIA-je", zh: "一路順風！" }
+          ]
+        },
+        {
+          id: "qB09", type: "B", topic: "交易數字 Números",
+          prompt: "請配對市集議價常用到的數字：",
+          pairs: [
+            { es: "Cinco", stress: "CIN-co", zh: "五 (5)" },
+            { es: "Veinte", stress: "VEIN-te", zh: "二十 (20)" },
+            { es: "Cincuenta", stress: "cin-CUEN-ta", zh: "五十 (50)" }
+          ]
+        },
+        {
+          id: "qB10", type: "B", topic: "對話應答 Conversación",
+          prompt: "請配對日常對話中的關鍵短句：",
+          pairs: [
+            { es: "Sí", stress: "SÍ", zh: "是的" },
+            { es: "No entiendo", stress: "no en-TIEN-do", zh: "我聽不懂" },
+            { es: "Lo siento mucho", stress: "lo SIEN-to MU-cho", zh: "我非常抱歉" }
+          ]
+        },
+
+        // --- Type C: Listening Comprehension (10 questions) ---
+        {
+          id: "qC01", type: "C", topic: "聽力 · 打招呼",
+          audioEs: "Buenos días, señor.",
+          stress: "BUE-nos DÍ-as, se-ÑOR",
+          options: [
+            { zh: "早安，先生。", correct: true },
+            { zh: "晚安，女士。", correct: false },
+            { zh: "非常感謝。", correct: false }
+          ]
+        },
+        {
+          id: "qC02", type: "C", topic: "聽力 · 自我介紹",
+          audioEs: "Mucho gusto, soy comerciante.",
+          stress: "MU-cho GUS-to, soy co-mer-CIAN-te",
+          options: [
+            { zh: "一路順風，我是船長。", correct: false },
+            { zh: "很高興認識你，我是商人。", correct: true },
+            { zh: "對不起，我聽不懂。", correct: false }
+          ]
+        },
+        {
+          id: "qC03", type: "C", topic: "聽力 · 購物詢價",
+          audioEs: "¿Cuánto cuesta el café?",
+          stress: "CUÁN-to CUES-ta el ca-FÉ",
+          options: [
+            { zh: "這個咖啡多少錢？", correct: true },
+            { zh: "我想賣掉十箱白銀。", correct: false },
+            { zh: "請問市集在哪裡？", correct: false }
+          ]
+        },
+        {
+          id: "qC04", type: "C", topic: "聽力 · 道歉",
+          audioEs: "Lo siento mucho, perdón.",
+          stress: "lo SIEN-to MU-cho, per-DÓN",
+          options: [
+            { zh: "不客氣，請進。", correct: false },
+            { zh: "午安，很高興見到你。", correct: false },
+            { zh: "我非常抱歉，請原諒。", correct: true }
+          ]
+        },
+        {
+          id: "qC05", type: "C", topic: "聽力 · 道謝",
+          audioEs: "Muchas gracias, hasta luego.",
+          stress: "MU-chas GRA-cias, AS-ta LUE-go",
+          options: [
+            { zh: "非常感謝，待會見。", correct: true },
+            { zh: "請問這多少錢？再見。", correct: false },
+            { zh: "不好意思，借過一下。", correct: false }
+          ]
+        },
+        {
+          id: "qC06", type: "C", topic: "聽力 · 問候近況",
+          audioEs: "¿Cómo está usted? Muy bien, gracias.",
+          stress: "CÓ-mo es-TÁ us-TED? muy BIEN, GRA-cias",
+          options: [
+            { zh: "您住在哪裡？我在馬德里。", correct: false },
+            { zh: "您好嗎？很好，謝謝。", correct: true },
+            { zh: "您想要什麼？我想要香料。", correct: false }
+          ]
+        },
+        {
+          id: "qC07", type: "C", topic: "聽力 · 購物下單",
+          audioEs: "Quiero comprar diez kilos de cacao, por favor.",
+          stress: "QUIE-ro com-PRAR DIEZ KI-los de ca-CA-o, por fa-VOR",
+          options: [
+            { zh: "我想賣出一百份糧草。", correct: false },
+            { zh: "請給我十公斤可可，我想購買。", correct: true },
+            { zh: "我的商隊今天要前往利馬。", correct: false }
+          ]
+        },
+        {
+          id: "qC08", type: "C", topic: "聽力 · 禮貌回應",
+          audioEs: "De nada, ¡buen viaje!",
+          stress: "de NA-da, ¡buen VIA-je!",
+          options: [
+            { zh: "不客氣，祝你一路順風！", correct: true },
+            { zh: "非常抱歉，貨艙滿了。", correct: false },
+            { zh: "早安，請看我的貨物。", correct: false }
+          ]
+        },
+        {
+          id: "qC09", type: "C", topic: "聽力 · 請求澄清",
+          audioEs: "Disculpe, no entiendo.",
+          stress: "dis-CUL-pe, no en-TIEN-do",
+          options: [
+            { zh: "借過一下，我要離開了。", correct: false },
+            { zh: "不好意思，我聽不懂。", correct: true },
+            { zh: "你好，我叫做馬特奧。", correct: false }
+          ]
+        },
+        {
+          id: "qC10", type: "C", topic: "聽力 · 晚間問候",
+          audioEs: "Buenas noches, con permiso.",
+          stress: "BUE-nas NO-ches, con per-MI-so",
+          options: [
+            { zh: "早安，我想買白銀。", correct: false },
+            { zh: "晚安，失陪一下。", correct: true },
+            { zh: "午安，非常感謝您。", correct: false }
+          ]
+        }
+      ],
+
+      DIPLOMACIA_SCENARIOS: [
+        {
+          promptEs: "¡Buenos días! Bienvenido a mi palacio. ¿Cómo está usted?",
+          promptZh: "總督熱情地說：「早安！歡迎來到我的總督府。您好嗎？」",
+          options: [
+            { es: "Muy bien, gracias. Mucho gusto.", stress: "muy BIEN, GRA-cias. MU-cho GUS-to", zh: "很好，謝謝。很高興認識您。", correct: true },
+            { es: "Lo siento mucho, adiós.", stress: "lo SIEN-to MU-cho, a-DIÓS", zh: "我非常抱歉，再見。", correct: false },
+            { es: "¿Cuánto cuesta el palacio?", stress: "CUÁN-to CUES-ta", zh: "這座總督府多少錢？", correct: false }
+          ]
+        },
+        {
+          promptEs: "El viaje fue largo. Tome un poco de agua y café, por favor.",
+          promptZh: "總督遞上一杯熱咖啡：「旅途漫長，請喝點水與咖啡吧。」",
+          options: [
+            { es: "No entiendo, perdón.", stress: "no en-TIEN-do, per-DÓN", zh: "我聽不懂，抱歉。", correct: false },
+            { es: "Muchas gracias, es muy amable.", stress: "MU-chas GRA-cias", zh: "非常感謝，您真親切。", correct: true },
+            { es: "De nada, hasta luego.", stress: "de NA-da, AS-ta LUE-go", zh: "不客氣，待會見。", correct: false }
+          ]
+        },
+        {
+          promptEs: "Disculpe, ¿cómo se llama usted y cuál es su oficio?",
+          promptZh: "總督詢問：「不好意思，請問您貴姓大名，從事什麼行業？」",
+          options: [
+            { es: "Soy comerciante, mucho gusto en conocerle.", stress: "soy co-mer-CIAN-te, MU-cho GUS-to", zh: "我是商人，很高興認識您。", correct: true },
+            { es: "Cien kilos de plata, por favor.", stress: "CIEN KI-los de PLA-ta", zh: "請給我一百公斤白銀。", correct: false },
+            { es: "Con permiso, tengo sueño.", stress: "con per-MI-so", zh: "借過一下，我睏了。", correct: false }
+          ]
+        },
+        {
+          promptEs: "Perdón por la espera, tuve una reunión muy larga hoy.",
+          promptZh: "總督致意：「抱歉讓您久等了，今天會議開得比較久。」",
+          options: [
+            { es: "No hay problema, muchas gracias por recibirme.", stress: "MU-chas GRA-cias", zh: "沒關係，非常感謝您接見我。", correct: true },
+            { es: "Lo siento mucho, usted llegó tarde.", stress: "lo SIEN-to MU-cho", zh: "我非常抱歉（用在責怪不合適）。", correct: false },
+            { es: "Buenas noches, quiero comprar cacao.", stress: "BUE-nas NO-ches", zh: "晚安，我想買可可。", correct: false }
+          ]
+        },
+        {
+          promptEs: "Su caravana trae fama. ¡Gracias por apoyar el comercio local!",
+          promptZh: "當地商會代表讚嘆：「您的商隊頗具盛名，感謝您支持本地貿易！」",
+          options: [
+            { es: "De nada, es un placer trabajar juntos.", stress: "de NA-da", zh: "不客氣，很高興能合作。", correct: true },
+            { es: "Disculpe, ¿cuánto cuesta?", stress: "dis-CUL-pe, CUÁN-to CUES-ta", zh: "不好意思，多少錢？", correct: false },
+            { es: "Perdón, no tengo café.", stress: "per-DÓN", zh: "抱歉，我沒有咖啡。", correct: false }
+          ]
+        },
+        {
+          promptEs: "Ya es tarde y el puerto va a cerrar. ¿Nos vemos mañana?",
+          promptZh: "天色漸暗，總督笑著送客：「時候不早了，明天再見面詳談嗎？」",
+          options: [
+            { es: "¡Sí! Buenas noches y hasta luego.", stress: "SÍ! BUE-nas NO-ches y AS-ta LUE-go", zh: "好的！晚安，回頭見。", correct: true },
+            { es: "Buenos días, soy nuevo.", stress: "BUE-nos DÍ-as", zh: "早安，我是新人。", correct: false },
+            { es: "Perdón, diez monedas.", stress: "per-DÓN, DIEZ mo-NE-das", zh: "抱歉，十枚金幣。", correct: false }
+          ]
+        }
+      ],
+
+      TRAVEL_EVENTS: [
+        {
+          id: "ev_traveler_water",
+          type: "Encuentro · 旅人對話",
+          icon: "🧳",
+          title: "熱心的安第斯旅人",
+          desc: "途中遇到一位迷路的旅人問候：「¡Hola! ¿Tiene un poco de agua?（你好！請問有一點水嗎？）」",
+          choices: [
+            {
+              label: "親切回應：「¡Claro! Por favor.」（當然！請用）分享飲水",
+              stress: "POR fa-VOR",
+              effect: { rations: 2, fama: 6, oro: 0 },
+              msg: "旅人感激地回贈你一袋乾糧與當地商情！(+2 糧草, +6 聲望)"
+            },
+            {
+              label: "禮貌祝福：「Disculpe, tengo prisa. ¡Buen viaje!」（抱歉我趕時間，一路順風）",
+              stress: "dis-CUL-pe, buen VIA-je",
+              effect: { rations: 0, fama: 2, oro: 0 },
+              msg: "對方對你的禮貌點頭致意，商隊順利趕路。(+2 聲望)"
+            }
+          ]
+        },
+        {
+          id: "ev_customs_polite",
+          type: "Aduana · 海關盤查",
+          icon: "🛃",
+          title: "皇家海關關卡盤查",
+          desc: "海關官員攔下商隊：「Buenos días. ¿Quién es usted?（早安，請問您是哪位？）」",
+          choices: [
+            {
+              label: "大方介紹：「Buenos días, soy comerciante. Mucho gusto.」（早安，我是商人，幸會）",
+              stress: "soy co-mer-CIAN-te, MU-cho GUS-to",
+              effect: { rations: 0, fama: 5, oro: 0 },
+              msg: "你的優雅西語讓官員印象深刻，免除手續費直接放行！(+5 聲望)"
+            },
+            {
+              label: "直接塞過路費而不開口（-60 Oro）",
+              stress: "無",
+              effect: { rations: 0, fama: -2, oro: -60 },
+              msg: "你沒多說話便繳了 60 金幣關稅匆匆通過。(-60 金幣, -2 聲望)"
+            }
+          ]
+        },
+        {
+          id: "ev_market_tip",
+          type: "Encuentro · 商旅情報",
+          icon: "🐪",
+          title: "相向而行的老商人",
+          desc: "一位老商人停下馬車說：「¡Buen viaje, amigo! 聽說前方城鎮正舉辦慶典。」",
+          choices: [
+            {
+              label: "熱情道謝：「¡Muchas gracias! Hasta luego.」（非常感謝！後會有期）",
+              stress: "MU-chas GRA-cias",
+              effect: { rations: 0, fama: 4, oro: 120 },
+              msg: "老商人看你誠懇有禮，順手低價轉讓了幾枚紀念金幣與補給！(+120 金幣, +4 聲望)"
+            },
+            {
+              label: "謙虛寒暄：「De nada, ¡buen viaje!」（不客氣，祝您順風）",
+              stress: "de NA-da, buen VIA-je",
+              effect: { rations: 3, fama: 3, oro: 0 },
+              msg: "雖然對方先祝福你，但你的善意仍換來贈送的 3 份糧草。(+3 糧草, +3 聲望)"
+            }
+          ]
+        },
+        {
+          id: "ev_customs_bump",
+          type: "Aduana · 關卡小插曲",
+          icon: "⚓",
+          title: "碼頭貨箱碰撞意外",
+          desc: "你的水手卸貨時不小心撞翻了巡邏隊長的木箱！隊長皺起眉頭看向你。",
+          choices: [
+            {
+              label: "立即誠懇致歉：「¡Lo siento mucho! Disculpe.」（非常抱歉！請原諒）",
+              stress: "lo SIEN-to MU-cho, dis-CUL-pe",
+              effect: { rations: 0, fama: 4, oro: -25 },
+              msg: "隊長見你第一時間誠懇道歉，只象徵性收了 25 金幣修箱費便笑著揮手放行。(-25 金幣, +4 聲望)"
+            },
+            {
+              label: "沉默賠償整箱費用（-120 Oro）",
+              stress: "無",
+              effect: { rations: 0, fama: 0, oro: -120 },
+              msg: "因為缺乏溝通，你只好全額賠償了 120 金幣。(-120 金幣)"
+            }
+          ]
+        }
+      ]
+    };
+
+    // =========================================================================
+    // WEB AUDIO ENGINE (8-Bit Retro Latin Guitar & Percussion + SFX)
+    // =========================================================================
+    const AudioEngine = {
+      ctx: null,
+      muted: false,
+      bgmTimer: null,
+      step: 0,
+      // Warm Spanish/Andean minor-major progression arpeggio (Am - G - F - E7)
+      notes: [
+        220.00, 261.63, 329.63, 440.00, 329.63, 261.63, // Am
+        196.00, 246.94, 293.66, 392.00, 293.66, 246.94, // G
+        174.61, 220.00, 261.63, 349.23, 261.63, 220.00, // F
+        164.81, 207.65, 246.94, 329.63, 246.94, 207.65  // E
+      ],
+
+      init() {
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) {
+            this.ctx = new AudioCtx();
+          }
+        }
+        if (this.ctx && this.ctx.state === "suspended") {
+          this.ctx.resume().catch(() => {});
+        }
+      },
+
+      startBGM() {
+        this.init();
+        if (!this.ctx || this.bgmTimer) return;
+        this.bgmTimer = setInterval(() => {
+          if (this.muted || !this.ctx || this.ctx.state !== "running") return;
+          const now = this.ctx.currentTime;
+          const freq = this.notes[this.step % this.notes.length];
+
+          // 8-bit plucked nylon guitar tone
+          this.playTone(freq, "triangle", 0.24, 0.045, now);
+          // Bass pulse on beat 0 and 3 of each bar of 6
+          if (this.step % 6 === 0) {
+            this.playTone(freq * 0.5, "sine", 0.35, 0.06, now);
+          }
+          // Soft percussion shaker on off-beats
+          if (this.step % 3 === 2) {
+            this.playPercussion(now, 0.018);
+          }
+          this.step++;
+        }, 280);
+      },
+
+      playTone(freq, type, duration, volume, startTime = null) {
+        if (this.muted) return;
+        this.init();
+        if (!this.ctx) return;
+        const t = startTime || this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, t);
+        gain.gain.setValueAtTime(0.001, t);
+        gain.gain.exponentialRampToValueAtTime(volume, t + 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.0008, t + duration);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(t);
+        osc.stop(t + duration + 0.02);
+      },
+
+      playPercussion(startTime, volume = 0.02) {
+        if (this.muted || !this.ctx) return;
+        const bufferSize = this.ctx.sampleRate * 0.04;
+        const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+        const data = buffer.getChannelData(0);
+        for (let i = 0; i < bufferSize; i++) {
+          data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufferSize * 0.3));
+        }
+        const noise = this.ctx.createBufferSource();
+        noise.buffer = buffer;
+        const filter = this.ctx.createBiquadFilter();
+        filter.type = "highpass";
+        filter.frequency.value = 3200;
+        const gain = this.ctx.createGain();
+        gain.gain.setValueAtTime(volume, startTime);
+        noise.connect(filter);
+        filter.connect(gain);
+        gain.connect(this.ctx.destination);
+        noise.start(startTime);
+      },
+
+      toggleMute() {
+        this.muted = !this.muted;
+        if (!this.muted) {
+          this.startBGM();
+          this.playClick();
+        }
+        return this.muted;
+      },
+
+      playClick() { this.playTone(540, "triangle", 0.06, 0.06); },
+      playCoin() {
+        this.init();
+        if (!this.ctx || this.muted) return;
+        const t = this.ctx.currentTime;
+        this.playTone(987.77, "sine", 0.09, 0.08, t);
+        this.playTone(1318.51, "sine", 0.18, 0.09, t + 0.07);
+      },
+      playSuccess() {
+        this.init();
+        if (!this.ctx || this.muted) return;
+        const t = this.ctx.currentTime;
+        [523.25, 659.25, 783.99].forEach((f, idx) => this.playTone(f, "triangle", 0.22, 0.08, t + idx * 0.08));
+      },
+      playError() {
+        this.init();
+        if (!this.ctx || this.muted) return;
+        const t = this.ctx.currentTime;
+        this.playTone(220, "sawtooth", 0.14, 0.04, t);
+        this.playTone(175, "sawtooth", 0.2, 0.04, t + 0.1);
+      },
+      playTravel() {
+        this.init();
+        if (!this.ctx || this.muted) return;
+        const t = this.ctx.currentTime;
+        [330, 392, 494, 587].forEach((f, idx) => this.playTone(f, "triangle", 0.14, 0.07, t + idx * 0.07));
+      },
+      playFanfare() {
+        this.init();
+        if (!this.ctx || this.muted) return;
+        const t = this.ctx.currentTime;
+        [523.25, 659.25, 783.99, 1046.5].forEach((f, idx) => this.playTone(f, "triangle", 0.35, 0.1, t + idx * 0.1));
+      }
+    };
+
+    // =========================================================================
+    // SPEECH SYNTHESIS ENGINE (es-ES / es-MX)
+    // =========================================================================
+    const SpeechEngine = {
+      lang: "es-ES",
+      voices: [],
+
+      init() {
+        if (!("speechSynthesis" in window)) return;
+        const load = () => {
+          this.voices = window.speechSynthesis.getVoices() || [];
+        };
+        load();
+        if (window.speechSynthesis.onvoiceschanged !== undefined) {
+          window.speechSynthesis.onvoiceschanged = load;
+        }
+      },
+
+      toggleDialect() {
+        this.lang = this.lang === "es-ES" ? "es-MX" : "es-ES";
+        AudioEngine.playClick();
+        this.speak(this.lang === "es-ES" ? "Hola desde Madrid" : "Hola desde México");
+        return this.lang;
+      },
+
+      speak(text) {
+        if (!("speechSynthesis" in window)) {
+          UI.toast("瀏覽器不支援原生語音合成，請參考音節重音提示。", "info");
+          return false;
+        }
+        try {
+          window.speechSynthesis.cancel();
+          const utter = new SpeechSynthesisUtterance(text);
+          utter.lang = this.lang;
+          utter.rate = 0.88;
+          utter.pitch = 1.0;
+
+          if (this.voices.length === 0) {
+            this.voices = window.speechSynthesis.getVoices() || [];
+          }
+          const exact = this.voices.find(v => v.lang.toLowerCase() === this.lang.toLowerCase());
+          const fallback = this.voices.find(v => v.lang.toLowerCase().startsWith("es"));
+          if (exact) utter.voice = exact;
+          else if (fallback) utter.voice = fallback;
+
+          window.speechSynthesis.speak(utter);
+          return true;
+        } catch (e) {
+          return false;
+        }
+      }
+    };
+
+    // =========================================================================
+    // SVG PORTRAIT & ICON GENERATORS (Zero External Images)
+    // =========================================================================
+    function createPortraitSVG(opts) {
+      const { bg = "#D7B889", coat = "#5D4037", hair = "#2B1B17", accent = "#D4AF37", hat = "tricorn", beard = false } = opts;
+      let hatMarkup = "";
+      if (hat === "tricorn") {
+        hatMarkup = `<path d="M14,26 Q32,8 50,26 L46,31 Q32,22 18,31 Z" fill="#2C1A12" stroke="${accent}" stroke-width="1.5"/>`;
+      } else if (hat === "bandana") {
+        hatMarkup = `<path d="M18,26 Q32,12 46,26 L44,29 Q32,20 20,29 Z" fill="#8B1E1E" stroke="${accent}" stroke-width="1.2"/>`;
+      } else if (hat === "plume") {
+        hatMarkup = `<path d="M16,25 Q32,10 48,25 Z" fill="#2B1B17" stroke="${accent}" stroke-width="1.4"/>
+                     <path d="M40,16 Q54,6 52,22" fill="none" stroke="#FFF8E1" stroke-width="3" stroke-linecap="round"/>`;
+      }
+      const beardMarkup = beard ? `<path d="M23,39 Q32,50 41,39 Q39,46 32,48 Q25,46 23,39 Z" fill="${hair}"/>` : "";
+
+      return `
+        <svg viewBox="0 0 64 64" class="w-full h-full">
+          <rect width="64" height="64" fill="${bg}"/>
+          <circle cx="32" cy="32" r="29" fill="none" stroke="${accent}" stroke-width="1.5" opacity="0.6"/>
+          <!-- Shoulders / Coat -->
+          <path d="M10,64 C12,48 22,45 32,45 C42,45 52,48 54,64 Z" fill="${coat}" stroke="#2B1B17" stroke-width="1.2"/>
+          <path d="M26,45 L32,54 L38,45 Z" fill="#FBF6EA"/>
+          <!-- Head -->
+          <circle cx="32" cy="31" r="12" fill="#E8BE96" stroke="#5D4037" stroke-width="1"/>
+          <!-- Hair -->
+          <path d="M20,30 C20,18 44,18 44,30 C41,24 23,24 20,30 Z" fill="${hair}"/>
+          ${hatMarkup}
+          <!-- Eyes & Smile -->
+          <circle cx="28" cy="31" r="1.5" fill="#2B1B17"/>
+          <circle cx="36" cy="31" r="1.5" fill="#2B1B17"/>
+          <path d="M28,37 Q32,40 36,37" fill="none" stroke="#5D4037" stroke-width="1.3" stroke-linecap="round"/>
+          ${beardMarkup}
+        </svg>
+      `;
+    }
+
+    // =========================================================================
+    // CORE GAME STATE & LOGIC
+    // =========================================================================
+    const Game = {
+      MAX_TURNS: 36,
+      MAX_AP: 3,
+      GOAL_GOLD: 10000,
+      selectedScenarioId: "caribe",
+      selectedLeaderId: "mateo",
+
+      state: null,
+
+      init() {
+        SpeechEngine.init();
+        this.bindGlobalEvents();
+        this.openSetup();
+      },
+
+      bindGlobalEvents() {
+        document.getElementById("btn-start-game").addEventListener("click", () => this.startNewGame());
+        document.getElementById("cmd-trade").addEventListener("click", () => this.openTrade());
+        document.getElementById("cmd-travel").addEventListener("click", () => this.openTravel());
+        document.getElementById("cmd-diplomacy").addEventListener("click", () => this.openDiplomacy());
+        document.getElementById("cmd-academy").addEventListener("click", () => this.openAcademy());
+        document.getElementById("cmd-end-turn").addEventListener("click", () => this.endTurn());
+        document.getElementById("cmd-emergency-aid").addEventListener("click", () => this.claimEmergencyAid());
+
+        document.getElementById("btn-mute").addEventListener("click", () => {
+          const muted = AudioEngine.toggleMute();
+          document.getElementById("btn-mute").textContent = muted ? "🔇 音樂: 關" : "🔊 音樂: 開";
+        });
+
+        document.getElementById("btn-voice-dialect").addEventListener("click", () => {
+          const lang = SpeechEngine.toggleDialect();
+          document.getElementById("btn-voice-dialect").textContent = `🗣️ ${lang}`;
+          UI.toast(`語音口音已切換為 ${lang === "es-ES" ? "西班牙 (es-ES)" : "拉美/墨西哥 (es-MX)"}`, "info");
+        });
+
+        document.getElementById("btn-notebook").addEventListener("click", () => {
+          AudioEngine.playClick();
+          UI.renderNotebook("all");
+          UI.openModal("modal-notebook");
+        });
+
+        document.getElementById("btn-restart").addEventListener("click", () => {
+          AudioEngine.playClick();
+          this.openSetup();
+        });
+      },
+
+      openSetup() {
+        UI.closeAllModals();
+        UI.renderSetup();
+        UI.openModal("modal-setup");
+      },
+
+      startNewGame() {
+        AudioEngine.startBGM();
+        AudioEngine.playFanfare();
+
+        const scenario = GAME_DATA.SCENARIOS.find(s => s.id === this.selectedScenarioId) || GAME_DATA.SCENARIOS[0];
+        const leader = GAME_DATA.LEADERS.find(l => l.id === this.selectedLeaderId) || GAME_DATA.LEADERS[0];
+
+        const cityState = {};
+        GAME_DATA.CITIES.forEach(c => {
+          const isStart = c.id === scenario.startCity;
+          const aff = Math.min(100, scenario.initialAffinity + (isStart ? scenario.startCityBonusAffinity : 0));
+          cityState[c.id] = {
+            affinity: aff,
+            branchEstablished: aff >= 100,
+            prices: {}
+          };
+        });
+
+        this.state = {
+          scenarioId: scenario.id,
+          leaderId: leader.id,
+          turn: 1,
+          ap: this.MAX_AP,
+          tradedThisTurn: false,
+          academyDoneThisTurn: false,
+          currentCity: scenario.startCity,
+          oro: leader.oro,
+          maxCarga: leader.carga,
+          fama: leader.fama,
+          rations: leader.rations,
+          cargo: { cacao: 0, cafe: 0, especias: 0, plata: 0 },
+          cities: cityState,
+          logs: [],
+          learnedPalabras: [GAME_DATA.PALABRAS_DEL_MES[0].id],
+          usedQuestionIds: [],
+          quizCorrectCount: 0,
+          gameEnded: false
+        };
+
+        this.rollAllMarketPrices();
+        this.academySession = null;
+        this.addLog(`【啟航】${leader.name} 選擇「${scenario.name}」，從 ${this.getCity(scenario.startCity).name} 出發！`);
+
+        UI.closeModal("modal-setup");
+        document.getElementById("app").classList.remove("hidden");
+        document.getElementById("app").classList.add("flex");
+        UI.renderAll();
+
+        // Show Month 1 welcome flashcard
+        this.showPalabraDelMes(0);
+      },
+
+      getScenario() {
+        return GAME_DATA.SCENARIOS.find(s => s.id === this.state.scenarioId);
+      },
+
+      getLeader() {
+        return GAME_DATA.LEADERS.find(l => l.id === this.state.leaderId);
+      },
+
+      getCity(cityId) {
+        return GAME_DATA.CITIES.find(c => c.id === cityId);
+      },
+
+      getUsedCarga() {
+        return Object.values(this.state.cargo).reduce((a, b) => a + b, 0);
+      },
+
+      getBranchCount() {
+        return Object.values(this.state.cities).filter(c => c.branchEstablished).length;
+      },
+
+      rollAllMarketPrices() {
+        const vol = this.getScenario().volatility;
+        GAME_DATA.CITIES.forEach(city => {
+          const prices = {};
+          GAME_DATA.GOODS.forEach(g => {
+            const mult = city.priceMult[g.id];
+            const jitter = 1 + (Math.random() * 2 - 1) * vol;
+            prices[g.id] = Math.max(15, Math.round(g.basePrice * mult * jitter));
+          });
+          this.state.cities[city.id].prices = prices;
+        });
+      },
+
+      addLog(text) {
+        const year = Math.floor((this.state.turn - 1) / 12) + 1;
+        const month = ((this.state.turn - 1) % 12) + 1;
+        this.state.logs.unshift({ stamp: `第${year}年${month}月`, text });
+        if (this.state.logs.length > 40) this.state.logs.pop();
+      },
+
+      // --- Market (Comerciar) ---
+      openTrade() {
+        if (this.state.ap <= 0 && !this.state.tradedThisTurn) {
+          AudioEngine.playError();
+          UI.toast("本月行動力 (AP) 已用盡！請先造訪商會學院或結束本月。", "warn");
+          return;
+        }
+        AudioEngine.playClick();
+        UI.renderTradeModal();
+        UI.openModal("modal-trade");
+      },
+
+      ensureTradeAP() {
+        if (!this.state.tradedThisTurn) {
+          if (this.state.ap <= 0) return false;
+          this.state.ap -= 1;
+          this.state.tradedThisTurn = true;
+        }
+        return true;
+      },
+
+      buyGood(goodId, qty) {
+        if (qty <= 0) return;
+        const city = this.getCity(this.state.currentCity);
+        const price = this.state.cities[city.id].prices[goodId];
+        const freeSpace = this.state.maxCarga - this.getUsedCarga();
+        const maxAfford = Math.floor(this.state.oro / price);
+        const actualQty = Math.min(qty, freeSpace, maxAfford);
+
+        if (actualQty <= 0) {
+          AudioEngine.playError();
+          if (freeSpace <= 0) UI.toast("貨艙已滿！請先賣出貨物騰出空間。", "warn");
+          else UI.toast("金幣不足！可前往商會學院答題賺取資金。", "warn");
+          return;
+        }
+        if (!this.ensureTradeAP()) return;
+
+        this.state.oro -= actualQty * price;
+        this.state.cargo[goodId] += actualQty;
+        const good = GAME_DATA.GOODS.find(g => g.id === goodId);
+        AudioEngine.playCoin();
+        this.addLog(`在 ${city.name} 買入 ${actualQty} 單位 ${good.name}（花費 ${actualQty * price} Oro）。`);
+        UI.renderAll();
+        UI.renderTradeModal();
+      },
+
+      sellGood(goodId, qty) {
+        if (qty <= 0) return;
+        const owned = this.state.cargo[goodId];
+        const actualQty = Math.min(qty, owned);
+        if (actualQty <= 0) {
+          AudioEngine.playError();
+          UI.toast("目前沒有該項商品可賣出。", "warn");
+          return;
+        }
+        if (!this.ensureTradeAP()) return;
+
+        const city = this.getCity(this.state.currentCity);
+        const price = this.state.cities[city.id].prices[goodId];
+        const revenue = actualQty * price;
+        this.state.cargo[goodId] -= actualQty;
+        this.state.oro += revenue;
+        const good = GAME_DATA.GOODS.find(g => g.id === goodId);
+        AudioEngine.playCoin();
+        this.addLog(`在 ${city.name} 賣出 ${actualQty} 單位 ${good.name}，獲得 ${revenue} Oro！`);
+        UI.renderAll();
+        UI.renderTradeModal();
+        this.checkVictory();
+      },
+
+      buyRations(qty) {
+        const cost = qty * GAME_DATA.RATIONS_PRICE;
+        if (this.state.oro < cost) {
+          AudioEngine.playError();
+          UI.toast(`購買 ${qty} 份糧草需要 ${cost} Oro！`, "warn");
+          return;
+        }
+        if (!this.ensureTradeAP()) return;
+        this.state.oro -= cost;
+        this.state.rations += qty;
+        AudioEngine.playCoin();
+        this.addLog(`補給 ${qty} 份遠行糧草（花費 ${cost} Oro）。`);
+        UI.renderAll();
+        UI.renderTradeModal();
+      },
+
+      // --- Travel (Viajar) ---
+      openTravel(preselectedCityId = null) {
+        if (this.state.ap <= 0) {
+          AudioEngine.playError();
+          UI.toast("本月行動力 (AP) 已用盡！請結束本月或前往學院。", "warn");
+          return;
+        }
+        AudioEngine.playClick();
+        UI.renderTravelModal(preselectedCityId);
+        UI.openModal("modal-travel");
+      },
+
+      getTravelCost(route) {
+        const mult = this.getScenario().travelCostMult;
+        return {
+          rations: Math.max(2, Math.round(route.rations * mult)),
+          gold: Math.max(20, Math.round(route.gold * mult))
+        };
+      },
+
+      executeTravel(targetCityId) {
+        if (this.state.ap <= 0) return;
+        const current = this.getCity(this.state.currentCity);
+        const route = current.routes.find(r => r.to === targetCityId);
+        if (!route) return;
+
+        const cost = this.getTravelCost(route);
+        if (this.state.rations < cost.rations) {
+          AudioEngine.playError();
+          UI.toast(`糧草不足！前往 ${this.getCity(targetCityId).name} 需要 ${cost.rations} 份糧草。`, "warn");
+          return;
+        }
+        if (this.state.oro < cost.gold) {
+          AudioEngine.playError();
+          UI.toast(`路費不足！前往 ${this.getCity(targetCityId).name} 需要 ${cost.gold} Oro。`, "warn");
+          return;
+        }
+
+        this.state.ap -= 1;
+        this.state.rations -= cost.rations;
+        this.state.oro -= cost.gold;
+        this.state.currentCity = targetCityId;
+        this.state.tradedThisTurn = false; // New city allows fresh market session next AP
+
+        const targetCity = this.getCity(targetCityId);
+        AudioEngine.playTravel();
+        SpeechEngine.speak(`¡Buen viaje a ${targetCity.nameEs}!`);
+        this.addLog(`商隊出征抵達 ${targetCity.name}（消耗 ${cost.rations} 糧草、${cost.gold} Oro）。`);
+
+        UI.closeModal("modal-travel");
+        UI.renderAll();
+
+        // 55% chance of random Traveler or Customs event
+        if (Math.random() < 0.55) {
+          this.triggerTravelEvent();
+        }
+      },
+
+      triggerTravelEvent() {
+        const ev = GAME_DATA.TRAVEL_EVENTS[Math.floor(Math.random() * GAME_DATA.TRAVEL_EVENTS.length)];
+        UI.renderEventModal(ev);
+        UI.openModal("modal-event");
+      },
+
+      resolveTravelEvent(evId, choiceIdx) {
+        const ev = GAME_DATA.TRAVEL_EVENTS.find(e => e.id === evId);
+        const choice = ev.choices[choiceIdx];
+        const eff = choice.effect;
+
+        this.state.rations = Math.max(0, this.state.rations + eff.rations);
+        this.state.fama = Math.max(0, this.state.fama + eff.fama);
+        this.state.oro = Math.max(0, this.state.oro + eff.oro);
+
+        if (eff.fama > 0) AudioEngine.playSuccess();
+        else AudioEngine.playClick();
+
+        if (choice.stress !== "無") {
+          const phrase = choice.label.match(/「([^」]+)」/);
+          if (phrase) SpeechEngine.speak(phrase[1]);
+        }
+
+        this.addLog(`【沿途事件】${ev.title}：${choice.msg}`);
+        UI.showEventResult(choice.msg, eff.fama > 0);
+        UI.renderAll();
+        this.checkVictory();
+      },
+
+      // --- Diplomacy (Diplomacia) ---
+      openDiplomacy() {
+        if (this.state.ap <= 0) {
+          AudioEngine.playError();
+          UI.toast("本月行動力 (AP) 已用盡！", "warn");
+          return;
+        }
+        const cityId = this.state.currentCity;
+        if (this.state.cities[cityId].branchEstablished) {
+          AudioEngine.playSuccess();
+          UI.toast(`${this.getCity(cityId).name} 已建立商會分部 (100%)，無需再進行外交！`, "info");
+          return;
+        }
+        AudioEngine.playClick();
+        const scenario = GAME_DATA.DIPLOMACIA_SCENARIOS[Math.floor(Math.random() * GAME_DATA.DIPLOMACIA_SCENARIOS.length)];
+        UI.renderDiplomacyModal(scenario);
+        UI.openModal("modal-diplomacy");
+      },
+
+      answerDiplomacy(scenario, optionIndex) {
+        const opt = scenario.options[optionIndex];
+        const city = this.getCity(this.state.currentCity);
+        const cityState = this.state.cities[city.id];
+
+        this.state.ap -= 1;
+        SpeechEngine.speak(opt.es);
+
+        // Fama bonus: +1% per 5 fama, max +12%
+        const famaBonus = Math.min(12, Math.floor(this.state.fama / 5));
+        let gain = 0;
+        let famaGain = 0;
+
+        if (opt.correct) {
+          gain = 25 + famaBonus;
+          famaGain = 4;
+          AudioEngine.playSuccess();
+        } else {
+          gain = 5;
+          famaGain = 0;
+          AudioEngine.playError();
+        }
+
+        const prevAff = cityState.affinity;
+        cityState.affinity = Math.min(100, prevAff + gain);
+        this.state.fama += famaGain;
+
+        let justEstablished = false;
+        if (cityState.affinity >= 100 && !cityState.branchEstablished) {
+          cityState.branchEstablished = true;
+          justEstablished = true;
+          AudioEngine.playFanfare();
+        }
+
+        if (opt.correct) {
+          this.addLog(`在 ${city.name} 外交成功（好感 +${gain}%，聲望 +${famaGain}）。`);
+        } else {
+          this.addLog(`在 ${city.name} 外交應對生疏，總督略感困惑（好感 +${gain}%）。`);
+        }
+        if (justEstablished) {
+          this.addLog(`🏛️ 恭喜！在 ${city.name} 成功建立商會分部！`);
+        }
+
+        UI.showDiplomacyFeedback(scenario, opt, gain, famaGain, justEstablished);
+        UI.renderAll();
+        this.checkVictory();
+      },
+
+      // --- La Academia (3 questions per turn, 0 AP) ---
+      academySession: null,
+
+      openAcademy() {
+        if (this.state.academyDoneThisTurn) {
+          AudioEngine.playError();
+          UI.toast("本月已造訪過商會學院，請下個月再來修習新課程！", "info");
+          return;
+        }
+        AudioEngine.playClick();
+
+        if (!this.academySession) {
+          // Pick 3 diverse questions (preferring A, B, C and unseen ones)
+          const pool = GAME_DATA.ACADEMIA_QUESTIONS;
+          const pickType = (t) => {
+            const unseen = pool.filter(q => q.type === t && !this.state.usedQuestionIds.includes(q.id));
+            const candidates = unseen.length > 0 ? unseen : pool.filter(q => q.type === t);
+            return candidates[Math.floor(Math.random() * candidates.length)];
+          };
+
+          const questions = [pickType("A"), pickType("B"), pickType("C")];
+          questions.forEach(q => {
+            if (!this.state.usedQuestionIds.includes(q.id)) this.state.usedQuestionIds.push(q.id);
+          });
+
+          this.academySession = {
+            questions,
+            index: 0,
+            answered: false,
+            earnedOro: 0,
+            earnedFama: 0
+          };
+          UI.renderAcademyQuestion();
+        } else if (this.academySession.answered) {
+          if (this.academySession.index + 1 < this.academySession.questions.length) {
+            this.academySession.index += 1;
+            UI.renderAcademyQuestion();
+          } else {
+            this.completeAcademySession();
+            return;
+          }
+        } else {
+          UI.renderAcademyQuestion();
+        }
+
+        UI.openModal("modal-academy");
+      },
+
+      awardAcademyCorrect() {
+        this.state.oro += 150;
+        this.state.fama += 5;
+        this.state.quizCorrectCount += 1;
+        this.academySession.earnedOro += 150;
+        this.academySession.earnedFama += 5;
+        AudioEngine.playCoin();
+        UI.renderAll();
+        this.checkVictory();
+      },
+
+      completeAcademySession() {
+        this.state.academyDoneThisTurn = true;
+        this.addLog(`🎓 完成本月商會學院課程，共獲得 ${this.academySession.earnedOro} Oro 與 ${this.academySession.earnedFama} 聲望！`);
+        this.academySession = null;
+        UI.closeModal("modal-academy");
+        UI.renderAll();
+      },
+
+      // --- Emergency Aid (Anti-softlock) ---
+      needsEmergencyAid() {
+        const city = this.getCity(this.state.currentCity);
+        const minRoute = city.routes.reduce((best, r) => {
+          const c = this.getTravelCost(r);
+          return Math.min(best, c.rations * GAME_DATA.RATIONS_PRICE + c.gold);
+        }, Infinity);
+        const totalCargoValue = GAME_DATA.GOODS.reduce((sum, g) => sum + this.state.cargo[g.id] * this.state.cities[city.id].prices[g.id], 0);
+        const currentTravelAssets = this.state.oro + this.state.rations * GAME_DATA.RATIONS_PRICE + totalCargoValue;
+        return currentTravelAssets < minRoute && this.state.academyDoneThisTurn;
+      },
+
+      claimEmergencyAid() {
+        this.state.rations += 8;
+        this.state.oro += 100;
+        AudioEngine.playSuccess();
+        this.addLog("🆘 領取商會總部緊急補給 (+8 糧草, +100 Oro)。");
+        UI.toast("已領取商會緊急補給：+8 糧草、+100 金幣！", "success");
+        UI.renderAll();
+      },
+
+      // --- End Turn & Palabra del Mes ---
+      endTurn() {
+        if (this.state.gameEnded) return;
+        AudioEngine.playClick();
+
+        if (this.state.turn >= this.MAX_TURNS) {
+          this.triggerEndGame(false);
+          return;
+        }
+
+        this.state.turn += 1;
+        this.state.ap = this.MAX_AP;
+        this.state.tradedThisTurn = false;
+        this.state.academyDoneThisTurn = false;
+        this.academySession = null;
+        this.rollAllMarketPrices();
+
+        this.addLog(`📅 進入第 ${this.state.turn} 月，各地商路物價已更新。`);
+        UI.renderAll();
+
+        const wordIdx = (this.state.turn - 1) % GAME_DATA.PALABRAS_DEL_MES.length;
+        this.showPalabraDelMes(wordIdx);
+      },
+
+      showPalabraDelMes(idx) {
+        const word = GAME_DATA.PALABRAS_DEL_MES[idx];
+        if (!this.state.learnedPalabras.includes(word.id)) {
+          this.state.learnedPalabras.push(word.id);
+        }
+        UI.renderPalabraModal(word);
+        UI.openModal("modal-palabra");
+      },
+
+      checkVictory() {
+        if (this.state.gameEnded) return false;
+        const branches = this.getBranchCount();
+        if (branches >= GAME_DATA.CITIES.length && this.state.oro >= this.GOAL_GOLD) {
+          this.triggerEndGame(true);
+          return true;
+        }
+        return false;
+      },
+
+      triggerEndGame(isVictory) {
+        this.state.gameEnded = true;
+        UI.closeAllModals();
+        if (isVictory) {
+          AudioEngine.playFanfare();
+          SpeechEngine.speak("¡Felicidades! Maestro del comercio.");
+        } else {
+          AudioEngine.playError();
+        }
+        UI.renderEndGame(isVictory);
+        UI.openModal("modal-endgame");
+      }
+    };
+
+    // =========================================================================
+    // UI RENDERER
+    // =========================================================================
+    const UI = {
+      openModal(id) {
+        const el = document.getElementById(id);
+        el.classList.remove("hidden");
+        el.classList.add("flex");
+      },
+
+      closeModal(id) {
+        const el = document.getElementById(id);
+        el.classList.add("hidden");
+        el.classList.remove("flex");
+      },
+
+      closeAllModals() {
+        ["modal-setup", "modal-trade", "modal-travel", "modal-event", "modal-diplomacy", "modal-academy", "modal-palabra", "modal-notebook", "modal-endgame"]
+          .forEach(id => this.closeModal(id));
+      },
+
+      toast(msg, kind = "info") {
+        const box = document.createElement("div");
+        const colors = {
+          info: "bg-[#FBF6EA] border-[#9E7B16] text-[#3E2723]",
+          success: "bg-[#E8F5E9] border-[#1B5E20] text-[#1B5E20]",
+          warn: "bg-[#FFEBEE] border-[#8B1E1E] text-[#8B1E1E]"
+        };
+        box.className = `pointer-events-auto px-4 py-2.5 rounded-lg border-2 shadow-lg text-xs font-bold modal-card ${colors[kind] || colors.info}`;
+        box.textContent = msg;
+        const container = document.getElementById("toast-container");
+        container.appendChild(box);
+        setTimeout(() => {
+          box.style.opacity = "0";
+          box.style.transition = "opacity 0.3s ease";
+          setTimeout(() => box.remove(), 320);
+        }, 3200);
+      },
+
+      renderSetup() {
+        const scenWrap = document.getElementById("setup-scenarios");
+        scenWrap.innerHTML = GAME_DATA.SCENARIOS.map(s => {
+          const active = Game.selectedScenarioId === s.id;
+          return `
+            <div onclick="Game.selectedScenarioId='${s.id}'; AudioEngine.playClick(); UI.renderSetup();"
+                 class="cursor-pointer p-3.5 rounded-lg border-2 transition-all ${active ? "border-[#8B1E1E] bg-[#FFFDF7] shadow-md" : "border-[#9E7B16]/40 bg-[#F4ECD8]/60 hover:bg-[#FBF6EA]"}">
+              <div class="flex items-center justify-between gap-2">
+                <div class="font-bold text-base">${s.name}</div>
+                <span class="text-[11px] font-bold px-2 py-0.5 rounded ${s.id === "caribe" ? "bg-[#1B5E20] text-white" : "bg-[#8B1E1E] text-white"}">${s.difficulty}</span>
+              </div>
+              <div class="text-xs text-[#5D4037] mt-0.5 flex items-center gap-2">
+                <span class="italic font-semibold">${s.nameEs}</span>
+                <span class="stress-hint">${s.stress}</span>
+              </div>
+              <p class="text-xs text-[#3E2723] mt-2 leading-relaxed">${s.description}</p>
+            </div>
+          `;
+        }).join("");
+
+        const leaderWrap = document.getElementById("setup-leaders");
+        leaderWrap.innerHTML = GAME_DATA.LEADERS.map(l => {
+          const active = Game.selectedLeaderId === l.id;
+          return `
+            <div onclick="Game.selectedLeaderId='${l.id}'; AudioEngine.playClick(); UI.renderSetup();"
+                 class="cursor-pointer p-3 rounded-lg border-2 transition-all flex flex-col justify-between ${active ? "border-[#8B1E1E] bg-[#FFFDF7] shadow-md" : "border-[#9E7B16]/40 bg-[#F4ECD8]/60 hover:bg-[#FBF6EA]"}">
+              <div>
+                <div class="flex items-center gap-2.5 mb-2">
+                  <div class="w-12 h-12 rounded-full border-2 border-[#D4AF37] overflow-hidden shrink-0">
+                    ${createPortraitSVG(l.palette)}
+                  </div>
+                  <div>
+                    <div class="font-bold text-sm">${l.name}</div>
+                    <div class="text-[11px] text-[#5D4037]">${l.title}</div>
+                  </div>
+                </div>
+                <div class="text-[11px] parchment-sub p-2 mb-2">
+                  <div class="font-semibold text-[#3E2723] italic">"${l.quoteEs}"</div>
+                  <div class="text-[#5D4037]">${l.quoteZh}</div>
+                  <button type="button" onclick="event.stopPropagation(); SpeechEngine.speak('${l.quoteEs}')" class="speak-pill mt-1">🔊 試聽領袖語錄</button>
+                </div>
+                <p class="text-[11px] text-[#3E2723] mb-2">${l.trait}</p>
+              </div>
+              <div class="grid grid-cols-3 gap-1 text-center text-[11px] pt-2 border-t border-[#9E7B16]/30">
+                <div><span class="text-[#5D4037]">金幣</span><br><strong>${l.oro}</strong></div>
+                <div><span class="text-[#5D4037]">貨艙</span><br><strong>${l.carga}</strong></div>
+                <div><span class="text-[#5D4037]">聲望</span><br><strong>${l.fama}</strong></div>
+              </div>
+            </div>
+          `;
+        }).join("");
+      },
+
+      renderAll() {
+        if (!Game.state) return;
+        this.renderHUD();
+        this.renderMap();
+        this.renderCityPanel();
+        this.renderCargo();
+        this.renderChronicle();
+        this.renderCommands();
+      },
+
+      renderHUD() {
+        const s = Game.state;
+        const leader = Game.getLeader();
+        const scenario = Game.getScenario();
+        const year = Math.floor((s.turn - 1) / 12) + 1;
+        const month = ((s.turn - 1) % 12) + 1;
+
+        document.getElementById("hud-leader-avatar").innerHTML = createPortraitSVG(leader.palette);
+        document.getElementById("hud-leader-name").textContent = `${leader.name} (${leader.nameEs})`;
+        document.getElementById("hud-scenario-badge").textContent = scenario.name;
+        document.getElementById("hud-turn-label").textContent = `Año ${year} · Mes ${month} (第 ${s.turn} / ${Game.MAX_TURNS} 回合)`;
+
+        document.getElementById("hud-oro").textContent = `${s.oro.toLocaleString()} / 10,000`;
+        document.getElementById("hud-carga").textContent = `${Game.getUsedCarga()} / ${s.maxCarga}`;
+        document.getElementById("hud-rations").textContent = s.rations;
+        document.getElementById("hud-fama").textContent = s.fama;
+        document.getElementById("hud-branches").textContent = `${Game.getBranchCount()} / ${GAME_DATA.CITIES.length}`;
+
+        const apWrap = document.getElementById("hud-ap");
+        apWrap.innerHTML = Array.from({ length: Game.MAX_AP }, (_, i) =>
+          `<span class="inline-block w-3 h-3 rounded-full border border-[#7C5E0B] ${i < s.ap ? "bg-[#D4AF37]" : "bg-[#3E2723]/15"}"></span>`
+        ).join("") + `<span class="ml-1">${s.ap}/${Game.MAX_AP}</span>`;
+      },
+
+      renderMap() {
+        const routesLayer = document.getElementById("map-routes-layer");
+        const citiesLayer = document.getElementById("map-cities-layer");
+        const curCity = Game.getCity(Game.state.currentCity);
+        const adjacentIds = curCity.routes.map(r => r.to);
+
+        // Draw unique edges
+        const drawn = new Set();
+        let routesHTML = "";
+        GAME_DATA.CITIES.forEach(c1 => {
+          c1.routes.forEach(r => {
+            const key = [c1.id, r.to].sort().join("-");
+            if (drawn.has(key)) return;
+            drawn.add(key);
+            const c2 = Game.getCity(r.to);
+            const isActiveRoute = (c1.id === curCity.id || c2.id === curCity.id);
+            routesHTML += `
+              <line x1="${c1.x}" y1="${c1.y}" x2="${c2.x}" y2="${c2.y}"
+                    stroke="${isActiveRoute ? "#8B1E1E" : "#795548"}"
+                    stroke-width="${isActiveRoute ? "3" : "2"}"
+                    stroke-dasharray="${isActiveRoute ? "7,5" : "4,4"}"
+                    opacity="${isActiveRoute ? "0.9" : "0.5"}" />
+            `;
+          });
+        });
+        routesLayer.innerHTML = routesHTML;
+
+        // Draw cities
+        citiesLayer.innerHTML = GAME_DATA.CITIES.map(c => {
+          const st = Game.state.cities[c.id];
+          const isCurrent = c.id === curCity.id;
+          const isAdj = adjacentIds.includes(c.id);
+          const clickAttr = isAdj ? `onclick="Game.openTravel('${c.id}')"` : `onclick="SpeechEngine.speak('${c.nameEs}')"`;
+
+          return `
+            <g class="map-city-node" ${clickAttr} filter="url(#softShadow)">
+              ${isCurrent ? `<circle cx="${c.x}" cy="${c.y}" r="26" fill="none" stroke="#D4AF37" stroke-width="3" class="caravan-pulse"/>` : ""}
+              ${isAdj ? `<circle cx="${c.x}" cy="${c.y}" r="24" fill="none" stroke="#8B1E1E" stroke-width="1.8" stroke-dasharray="4,3"/>` : ""}
+
+              <circle cx="${c.x}" cy="${c.y}" r="18"
+                      fill="${st.branchEstablished ? "#1B5E20" : (isCurrent ? "#D4AF37" : "#FBF6EA")}"
+                      stroke="${isCurrent ? "#8B1E1E" : "#3E2723"}" stroke-width="2.5"/>
+
+              <text x="${c.x}" y="${c.y + 5}" text-anchor="middle" font-size="16">
+                ${isCurrent ? "⛵" : (st.branchEstablished ? "🏛️" : c.flag)}
+              </text>
+
+              <!-- City Label Banner -->
+              <rect x="${c.x - 52}" y="${c.y + 22}" width="104" height="28" rx="5"
+                    fill="#FBF6EA" stroke="${isCurrent ? "#8B1E1E" : "#9E7B16"}" stroke-width="1.3" opacity="0.95"/>
+              <text x="${c.x}" y="${c.y + 34}" text-anchor="middle" font-size="10.5" font-weight="bold" fill="#3E2723">
+                ${c.nameEs} · ${c.name}
+              </text>
+              <text x="${c.x}" y="${c.y + 46}" text-anchor="middle" font-size="9" font-weight="bold" fill="${st.branchEstablished ? "#1B5E20" : "#8B1E1E"}">
+                ${st.branchEstablished ? "✓ 分部已建 (100%)" : `好感度 ${st.affinity}%`}
+              </text>
+            </g>
+          `;
+        }).join("");
+      },
+
+      renderCityPanel() {
+        const city = Game.getCity(Game.state.currentCity);
+        const st = Game.state.cities[city.id];
+
+        document.getElementById("city-flag").textContent = city.flag;
+        document.getElementById("city-title").textContent = `${city.nameEs} · ${city.name}`;
+        document.getElementById("city-stress").textContent = city.stress;
+        document.getElementById("city-speak-btn").onclick = () => SpeechEngine.speak(city.nameEs);
+        document.getElementById("city-desc").textContent = city.description;
+
+        document.getElementById("city-branch-badge").innerHTML = st.branchEstablished
+          ? `<span class="guild-seal px-2.5 py-1 rounded-full text-xs font-bold inline-block">🏛️ 已建商會分部</span>`
+          : `<span class="px-2.5 py-1 rounded-full text-xs font-bold bg-[#3E2723]/10 border border-[#9E7B16]/40 text-[#5D4037]">尚未建部</span>`;
+
+        document.getElementById("city-prosperity").textContent = "★".repeat(city.prosperity) + "☆".repeat(5 - city.prosperity);
+        document.getElementById("city-specialty").textContent = city.specialtyText;
+        document.getElementById("city-governor-name").textContent = `${city.governor.name} (${city.governor.nameEs})`;
+        document.getElementById("city-affinity-pct").textContent = `${st.affinity}%`;
+        document.getElementById("city-affinity-bar").style.width = `${st.affinity}%`;
+
+        const ticker = document.getElementById("city-price-ticker");
+        ticker.innerHTML = GAME_DATA.GOODS.map(g => {
+          const price = st.prices[g.id];
+          const ratio = price / g.basePrice;
+          let trend = `<span class="text-[#5D4037]">● 平價</span>`;
+          if (ratio <= 0.85) trend = `<span class="text-[#1B5E20] font-bold">▼ 低價進貨</span>`;
+          else if (ratio >= 1.2) trend = `<span class="text-[#8B1E1E] font-bold">▲ 高價熱銷</span>`;
+
+          return `
+            <div class="parchment-sub px-2.5 py-2 flex items-center justify-between">
+              <div class="flex items-center gap-1.5">
+                <span class="text-base">${g.icon}</span>
+                <div>
+                  <div class="font-bold">${g.nameEs} ${g.name}</div>
+                  <div class="text-[10px]">${trend}</div>
+                </div>
+              </div>
+              <div class="font-bold text-sm text-[#7C5E0B]">${price}</div>
+            </div>
+          `;
+        }).join("");
+      },
+
+      renderCargo() {
+        const wrap = document.getElementById("cargo-list");
+        wrap.innerHTML = GAME_DATA.GOODS.map(g => {
+          const qty = Game.state.cargo[g.id];
+          return `
+            <div class="parchment-sub px-2.5 py-2 flex items-center justify-between">
+              <div class="flex items-center gap-1.5">
+                <span>${g.icon}</span>
+                <div>
+                  <div class="font-bold">${g.name}</div>
+                  <div class="text-[10px] text-[#5D4037]">${g.nameEs}</div>
+                </div>
+              </div>
+              <span class="font-bold text-sm ${qty > 0 ? "text-[#1B5E20]" : "text-[#5D4037]"}">${qty} 箱</span>
+            </div>
+          `;
+        }).join("");
+      },
+
+      renderChronicle() {
+        const logEl = document.getElementById("chronicle-log");
+        logEl.innerHTML = Game.state.logs.map(item => `
+          <div class="border-b border-[#9E7B16]/25 pb-1">
+            <span class="font-bold text-[#8B1E1E]">[${item.stamp}]</span>
+            <span class="text-[#3E2723]">${item.text}</span>
+          </div>
+        `).join("");
+      },
+
+      renderCommands() {
+        const s = Game.state;
+        const noAP = s.ap <= 0;
+        const curCitySt = s.cities[s.currentCity];
+
+        document.getElementById("ap-hint").textContent = noAP
+          ? "行動力已歸零，請點擊結束本月"
+          : `剩餘 ${s.ap} 點行動力`;
+
+        document.getElementById("cmd-trade").disabled = noAP && !s.tradedThisTurn;
+        document.getElementById("cmd-travel").disabled = noAP;
+        document.getElementById("cmd-diplomacy").disabled = noAP || curCitySt.branchEstablished;
+
+        const acadBtn = document.getElementById("cmd-academy");
+        const acadBadge = document.getElementById("academy-badge");
+        acadBtn.disabled = s.academyDoneThisTurn;
+        acadBadge.textContent = s.academyDoneThisTurn ? "✓ 本月已修習" : "0 AP · 可修習";
+
+        const aidBtn = document.getElementById("cmd-emergency-aid");
+        if (Game.needsEmergencyAid()) aidBtn.classList.remove("hidden");
+        else aidBtn.classList.add("hidden");
+      },
+
+      renderTradeModal() {
+        const s = Game.state;
+        const city = Game.getCity(s.currentCity);
+        const st = s.cities[city.id];
+        const freeSpace = s.maxCarga - Game.getUsedCarga();
+
+        document.getElementById("trade-city-subtitle").textContent = `目前所在：${city.nameEs} · ${city.name}（${city.specialtyText}）`;
+        document.getElementById("trade-oro").textContent = `${s.oro.toLocaleString()} Oro`;
+        document.getElementById("trade-carga").textContent = `${Game.getUsedCarga()} / ${s.maxCarga} (剩餘 ${freeSpace})`;
+        document.getElementById("trade-rations").textContent = `${s.rations} 份`;
+        document.getElementById("trade-ap-note").textContent = s.tradedThisTurn
+          ? "✓ 本回合已開啟市集（可自由買賣）"
+          : "首次交易將消耗 1 AP，之後可自由買賣";
+
+        const list = document.getElementById("trade-goods-list");
+        list.innerHTML = GAME_DATA.GOODS.map(g => {
+          const price = st.prices[g.id];
+          const owned = s.cargo[g.id];
+          const ratio = price / g.basePrice;
+          let badge = `<span class="text-[11px] px-2 py-0.5 rounded bg-[#3E2723]/10">基準價 ${g.basePrice}</span>`;
+          if (ratio <= 0.85) badge = `<span class="text-[11px] px-2 py-0.5 rounded bg-[#1B5E20] text-white font-bold">超值低價！(基準 ${g.basePrice})</span>`;
+          else if (ratio >= 1.2) badge = `<span class="text-[11px] px-2 py-0.5 rounded bg-[#8B1E1E] text-white font-bold">高價搶手！(基準 ${g.basePrice})</span>`;
+
+          const maxBuy = Math.min(freeSpace, Math.floor(s.oro / price));
+
+          return `
+            <div class="parchment-sub p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+              <div>
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span class="text-2xl">${g.icon}</span>
+                  <span class="font-bold text-base">${g.nameEs} · ${g.name}</span>
+                  <button onclick="SpeechEngine.speak('${g.nameEs}')" class="speak-pill">🔊 <span class="stress-hint">${g.stress}</span></button>
+                  ${badge}
+                </div>
+                <div class="text-xs text-[#5D4037] mt-1">
+                  當地市價：<strong class="text-sm text-[#7C5E0B]">${price} Oro</strong> / 箱　|　持有：<strong>${owned}</strong> 箱
+                </div>
+              </div>
+              <div class="flex flex-wrap sm:flex-nowrap items-center gap-1 shrink-0 whitespace-nowrap">
+                <button onclick="Game.buyGood('${g.id}', 1)" ${maxBuy < 1 ? "disabled" : ""} class="action-btn px-2 py-1.5 rounded text-xs font-bold">買 +1</button>
+                <button onclick="Game.buyGood('${g.id}', 5)" ${maxBuy < 1 ? "disabled" : ""} class="action-btn px-2 py-1.5 rounded text-xs font-bold">買 +5</button>
+                <button onclick="Game.buyGood('${g.id}', 999)" ${maxBuy < 1 ? "disabled" : ""} class="gold-btn px-2 py-1.5 rounded text-xs font-bold">買滿 (${maxBuy})</button>
+                <span class="mx-0.5 text-[#9E7B16]">|</span>
+                <button onclick="Game.sellGood('${g.id}', 1)" ${owned < 1 ? "disabled" : ""} class="action-btn px-2 py-1.5 rounded text-xs font-bold">賣 -1</button>
+                <button onclick="Game.sellGood('${g.id}', 999)" ${owned < 1 ? "disabled" : ""} class="action-btn px-2 py-1.5 rounded text-xs font-bold text-[#8B1E1E]">全賣 (${owned})</button>
+              </div>
+            </div>
+          `;
+        }).join("");
+      },
+
+      renderTravelModal(preselectedCityId = null) {
+        const current = Game.getCity(Game.state.currentCity);
+        const wrap = document.getElementById("travel-destinations");
+
+        wrap.innerHTML = current.routes.map(r => {
+          const target = Game.getCity(r.to);
+          const st = Game.state.cities[target.id];
+          const cost = Game.getTravelCost(r);
+          const canGo = Game.state.rations >= cost.rations && Game.state.oro >= cost.gold;
+          const highlighted = preselectedCityId === target.id;
+
+          // Best high-price good hint in destination
+          const hotGood = GAME_DATA.GOODS.slice().sort((a, b) => (st.prices[b.id] / b.basePrice) - (st.prices[a.id] / a.basePrice))[0];
+
+          return `
+            <div class="parchment-sub p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${highlighted ? "ring-2 ring-[#8B1E1E]" : ""}">
+              <div>
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span class="text-xl">${target.flag}</span>
+                  <span class="font-bold text-base">${target.nameEs} · ${target.name}</span>
+                  <button onclick="SpeechEngine.speak('${target.nameEs}')" class="speak-pill">🔊 <span class="stress-hint">${target.stress}</span></button>
+                  ${st.branchEstablished ? `<span class="text-[11px] font-bold text-[#1B5E20]">🏛️ 已建分部</span>` : `<span class="text-[11px] text-[#8B1E1E]">好感 ${st.affinity}%</span>`}
+                </div>
+                <div class="text-xs text-[#5D4037] mt-1">${r.desc} · 當地高價需求：${hotGood.icon} ${hotGood.name} (${st.prices[hotGood.id]} Oro)</div>
+                <div class="text-xs mt-1 font-semibold">
+                  消耗：<span class="${Game.state.rations >= cost.rations ? "text-[#3E2723]" : "text-[#8B1E1E]"}">🥖 ${cost.rations} 糧草</span> ·
+                  <span class="${Game.state.oro >= cost.gold ? "text-[#7C5E0B]" : "text-[#8B1E1E]"}">🪙 ${cost.gold} Oro</span>
+                </div>
+              </div>
+              <button onclick="Game.executeTravel('${target.id}')" ${!canGo ? "disabled" : ""} class="gold-btn px-4 py-2 rounded font-bold text-xs shrink-0">
+                ⛵ 出發前往
+              </button>
+            </div>
+          `;
+        }).join("");
+      },
+
+      renderEventModal(ev) {
+        document.getElementById("event-icon").textContent = ev.icon;
+        document.getElementById("event-type-tag").textContent = ev.type;
+        document.getElementById("event-title").textContent = ev.title;
+        document.getElementById("event-desc").textContent = ev.desc;
+
+        const choicesEl = document.getElementById("event-choices");
+        choicesEl.classList.remove("hidden");
+        choicesEl.innerHTML = ev.choices.map((c, idx) => `
+          <button onclick="Game.resolveTravelEvent('${ev.id}', ${idx})" class="action-btn w-full p-3 rounded-lg text-left text-sm font-semibold flex items-center justify-between gap-2">
+            <span>${c.label}</span>
+            ${c.stress !== "無" ? `<span class="stress-hint shrink-0">${c.stress}</span>` : ""}
+          </button>
+        `).join("");
+
+        document.getElementById("event-result").classList.add("hidden");
+        document.getElementById("event-continue-wrap").classList.add("hidden");
+      },
+
+      showEventResult(msg, isGood) {
+        document.getElementById("event-choices").classList.add("hidden");
+        const res = document.getElementById("event-result");
+        res.className = `mt-3 p-3 rounded border text-sm font-semibold ${isGood ? "bg-[#E8F5E9] border-[#1B5E20] text-[#1B5E20]" : "bg-[#FFF8E1] border-[#9E7B16] text-[#3E2723]"}`;
+        res.textContent = msg;
+        res.classList.remove("hidden");
+        document.getElementById("event-continue-wrap").classList.remove("hidden");
+      },
+
+      renderDiplomacyModal(scenario) {
+        const city = Game.getCity(Game.state.currentCity);
+        const st = Game.state.cities[city.id];
+        const gov = city.governor;
+
+        document.getElementById("diplo-gov-avatar").innerHTML = createPortraitSVG({
+          bg: "#DFC89D", coat: gov.coat, hair: "#2B1B17", accent: "#D4AF37", hat: "plume", beard: gov.beard
+        });
+        document.getElementById("diplo-gov-name").textContent = `${gov.name} (${gov.nameEs})`;
+        document.getElementById("diplo-affinity-text").textContent = `當前好感：${st.affinity}% / 100%`;
+
+        document.getElementById("diplo-prompt-es").innerHTML = `
+          <span>"${scenario.promptEs}"</span>
+          <button onclick="SpeechEngine.speak('${scenario.promptEs.replace(/'/g, "\\'")}')" class="speak-pill">🔊 聽總督說話</button>
+        `;
+        document.getElementById("diplo-prompt-zh").textContent = scenario.promptZh;
+
+        SpeechEngine.speak(scenario.promptEs);
+
+        const optWrap = document.getElementById("diplo-options");
+        optWrap.innerHTML = "";
+        scenario.options.forEach((opt, idx) => {
+          const row = document.createElement("div");
+          row.className = "flex items-center gap-2";
+
+          const btn = document.createElement("button");
+          btn.className = "action-btn flex-1 p-3 rounded-lg text-left";
+          btn.innerHTML = `
+            <div class="font-bold text-sm flex items-center gap-2 flex-wrap">
+              <span>${opt.es}</span>
+              <span class="stress-hint">${opt.stress}</span>
+            </div>
+          `;
+          btn.onclick = () => Game.answerDiplomacy(scenario, idx);
+
+          const spk = document.createElement("button");
+          spk.className = "speak-pill py-2 px-2.5 shrink-0";
+          spk.textContent = "🔊";
+          spk.title = "試聽發音";
+          spk.onclick = (e) => { e.stopPropagation(); SpeechEngine.speak(opt.es); };
+
+          row.appendChild(btn);
+          row.appendChild(spk);
+          optWrap.appendChild(row);
+        });
+
+        document.getElementById("diplo-feedback").classList.add("hidden");
+        document.getElementById("diplo-done-wrap").classList.add("hidden");
+        document.getElementById("diplomacy-close-btn").classList.remove("hidden");
+      },
+
+      showDiplomacyFeedback(scenario, chosenOpt, gain, famaGain, justEstablished) {
+        // Lock option buttons
+        document.querySelectorAll("#diplo-options button.action-btn").forEach(b => b.disabled = true);
+        const city = Game.getCity(Game.state.currentCity);
+        const st = Game.state.cities[city.id];
+        document.getElementById("diplo-affinity-text").textContent = `當前好感：${st.affinity}% / 100%`;
+
+        const rightOpt = scenario.options.find(o => o.correct);
+        const fb = document.getElementById("diplo-feedback");
+        fb.classList.remove("hidden");
+        if (chosenOpt.correct) {
+          fb.className = "mt-3 p-3 rounded border text-sm bg-[#E8F5E9] border-[#1B5E20] text-[#1B5E20]";
+          fb.innerHTML = `
+            <div class="font-bold">✅ ¡Excelente! 回應非常得體！（好感度 +${gain}%，聲望 +${famaGain}）</div>
+            <div class="text-xs mt-1 text-[#3E2723]">句意：${chosenOpt.zh}</div>
+            ${justEstablished ? `<div class="mt-2 p-2 rounded bg-[#1B5E20] text-[#FFF8E1] font-bold">🏛️ 歡呼吧！${city.name} 好感度已達 100%，成功建立商會分部！</div>` : ""}
+          `;
+        } else {
+          fb.className = "mt-3 p-3 rounded border text-sm bg-[#FFEBEE] border-[#8B1E1E] text-[#8B1E1E]";
+          fb.innerHTML = `
+            <div class="font-bold">💡 總督有些困惑（誠意好感 +${gain}%）</div>
+            <div class="text-xs mt-1 text-[#3E2723]">你剛才說的是：「${chosenOpt.zh}」。<br>更適合的說法是：<strong>${rightOpt.es}</strong>（${rightOpt.zh}）</div>
+          `;
+        }
+
+        document.getElementById("diplomacy-close-btn").classList.add("hidden");
+        document.getElementById("diplo-done-wrap").classList.remove("hidden");
+      },
+
+      // --- La Academia UI (Supports Type A, B, C) ---
+      matchingState: null,
+
+      renderAcademyQuestion() {
+        const sess = Game.academySession;
+        const q = sess.questions[sess.index];
+        sess.answered = false;
+
+        document.getElementById("academy-progress").textContent = `第 ${sess.index + 1} / ${sess.questions.length} 題（本次已獲 ${sess.earnedOro} Oro）`;
+        const typeNames = {
+          A: "A 類 · 情境對話選擇",
+          B: "B 類 · 西中詞彙配對",
+          C: "C 類 · 聽力發音辨識"
+        };
+        document.getElementById("academy-type-badge").textContent = `${typeNames[q.type]}｜${q.topic}`;
+
+        const body = document.getElementById("academy-body");
+        document.getElementById("academy-feedback").classList.add("hidden");
+        document.getElementById("academy-next-wrap").classList.add("hidden");
+
+        if (q.type === "A") {
+          body.innerHTML = `
+            <div class="text-sm font-bold text-[#3E2723] mb-3">${q.prompt}</div>
+            <div id="acad-a-opts" class="space-y-2"></div>
+          `;
+          const optsWrap = document.getElementById("acad-a-opts");
+          q.options.forEach((opt) => {
+            const row = document.createElement("div");
+            row.className = "flex items-center gap-2";
+
+            const btn = document.createElement("button");
+            btn.className = "action-btn flex-1 p-3 rounded-lg text-left font-bold text-sm flex items-center justify-between";
+            btn.innerHTML = `<span>${opt.es}</span><span class="stress-hint">${opt.stress}</span>`;
+            btn.onclick = () => {
+              if (sess.answered) return;
+              sess.answered = true;
+              SpeechEngine.speak(opt.es);
+              optsWrap.querySelectorAll("button.action-btn").forEach(b => b.disabled = true);
+              if (opt.correct) {
+                Game.awardAcademyCorrect();
+                this.showAcademyFeedback(true, `✅ ¡Correcto! 答對了！「${opt.es}」意思是「${opt.zh}」。${q.explain}（立即發放 +150 Oro, +5 Fama）`);
+              } else {
+                AudioEngine.playError();
+                const right = q.options.find(o => o.correct);
+                this.showAcademyFeedback(false, `❌ 哎呀，「${opt.es}」是「${opt.zh}」。正確答案是 <strong>${right.es}</strong>（${right.zh}）。${q.explain}`);
+              }
+            };
+
+            const spk = document.createElement("button");
+            spk.className = "speak-pill py-2 px-2.5";
+            spk.textContent = "🔊";
+            spk.onclick = () => SpeechEngine.speak(opt.es);
+
+            row.appendChild(btn);
+            row.appendChild(spk);
+            optsWrap.appendChild(row);
+          });
+        } else if (q.type === "B") {
+          // Shuffle right side
+          const shuffledZh = q.pairs.map((p, i) => ({ zh: p.zh, idx: i })).sort(() => Math.random() - 0.5);
+          this.matchingState = {
+            selectedLeft: null,
+            matchedPairs: [],
+            mistakes: 0,
+            shuffledZh
+          };
+          body.innerHTML = `
+            <div class="text-sm font-bold text-[#3E2723] mb-1">${q.prompt}</div>
+            <div class="text-xs text-[#5D4037] mb-3">先點擊左側西文卡片，再點擊右側對應中文卡片完成 3 組配對：</div>
+            <div class="grid grid-cols-2 gap-3">
+              <div id="match-left" class="space-y-2"></div>
+              <div id="match-right" class="space-y-2"></div>
+            </div>
+          `;
+          this.renderMatchingColumns(q);
+        } else if (q.type === "C") {
+          const hasTTS = "speechSynthesis" in window;
+          body.innerHTML = `
+            <div class="text-center mb-4">
+              <div class="text-sm font-bold text-[#3E2723] mb-2">🎧 請點擊下方按鈕聆聽西語發音，選出正確的中文意思：</div>
+              <button id="acad-listen-btn" class="gold-btn px-5 py-2.5 rounded-full font-bold text-sm inline-flex items-center gap-2">
+                🔊 Reproducir · 播放西語語音
+              </button>
+              ${!hasTTS ? `<div class="mt-2 text-xs text-[#8B1E1E]">偵測到此瀏覽器不支援語音播放，音節提示：${q.stress}</div>` : ""}
+            </div>
+            <div id="acad-c-opts" class="space-y-2"></div>
+          `;
+          document.getElementById("acad-listen-btn").onclick = () => SpeechEngine.speak(q.audioEs);
+          SpeechEngine.speak(q.audioEs);
+
+          const optsWrap = document.getElementById("acad-c-opts");
+          q.options.forEach(opt => {
+            const btn = document.createElement("button");
+            btn.className = "action-btn w-full p-3 rounded-lg text-left font-bold text-sm";
+            btn.textContent = opt.zh;
+            btn.onclick = () => {
+              if (sess.answered) return;
+              sess.answered = true;
+              optsWrap.querySelectorAll("button").forEach(b => b.disabled = true);
+              if (opt.correct) {
+                Game.awardAcademyCorrect();
+                this.showAcademyFeedback(true, `✅ 聽力精準！剛才朗讀的是「<strong>${q.audioEs}</strong>」<span class="stress-hint">${q.stress}</span>。（立即發放 +150 Oro, +5 Fama）`);
+              } else {
+                AudioEngine.playError();
+                const right = q.options.find(o => o.correct);
+                this.showAcademyFeedback(false, `❌ 剛才朗讀的是「<strong>${q.audioEs}</strong>」<span class="stress-hint">${q.stress}</span>，意思是「${right.zh}」。`);
+              }
+            };
+            optsWrap.appendChild(btn);
+          });
+        }
+      },
+
+      renderMatchingColumns(q) {
+        const ms = this.matchingState;
+        const leftEl = document.getElementById("match-left");
+        const rightEl = document.getElementById("match-right");
+
+        leftEl.innerHTML = q.pairs.map((p, i) => {
+          const isMatched = ms.matchedPairs.includes(i);
+          const isSelected = ms.selectedLeft === i;
+          return `
+            <button data-left="${i}" ${isMatched ? "disabled" : ""}
+                    class="w-full p-2.5 rounded-lg border text-left text-xs font-bold transition-all flex items-center justify-between gap-1 ${
+                      isMatched ? "bg-[#E8F5E9] border-[#1B5E20] text-[#1B5E20]" :
+                      isSelected ? "bg-[#D4AF37]/40 border-[#8B1E1E] ring-2 ring-[#8B1E1E]" : "action-btn"
+                    }">
+              <div>
+                <div>${p.es}</div>
+                <div class="stress-hint inline-block mt-0.5">${p.stress}</div>
+              </div>
+              <span class="text-sm">${isMatched ? "✓" : "🔊"}</span>
+            </button>
+          `;
+        }).join("");
+
+        rightEl.innerHTML = ms.shuffledZh.map(item => {
+          const isMatched = ms.matchedPairs.includes(item.idx);
+          return `
+            <button data-right="${item.idx}" ${isMatched ? "disabled" : ""}
+                    class="w-full p-3 rounded-lg border text-left text-xs font-bold transition-all ${
+                      isMatched ? "bg-[#E8F5E9] border-[#1B5E20] text-[#1B5E20]" : "action-btn"
+                    }">
+              ${item.zh} ${isMatched ? "✓" : ""}
+            </button>
+          `;
+        }).join("");
+
+        leftEl.querySelectorAll("button").forEach(btn => {
+          btn.onclick = () => {
+            const idx = Number(btn.dataset.left);
+            ms.selectedLeft = idx;
+            SpeechEngine.speak(q.pairs[idx].es);
+            this.renderMatchingColumns(q);
+          };
+        });
+
+        rightEl.querySelectorAll("button").forEach(btn => {
+          btn.onclick = () => {
+            if (ms.selectedLeft === null) {
+              UI.toast("請先點選左側的一張西文卡片！", "info");
+              return;
+            }
+            const rightIdx = Number(btn.dataset.right);
+            if (ms.selectedLeft === rightIdx) {
+              AudioEngine.playSuccess();
+              ms.matchedPairs.push(rightIdx);
+              ms.selectedLeft = null;
+              this.renderMatchingColumns(q);
+
+              if (ms.matchedPairs.length === q.pairs.length) {
+                Game.academySession.answered = true;
+                Game.awardAcademyCorrect();
+                this.showAcademyFeedback(true, "✅ ¡Perfecto! 全數配對成功！（立即發放 +150 Oro, +5 Fama）");
+              }
+            } else {
+              AudioEngine.playError();
+              ms.mistakes += 1;
+              ms.selectedLeft = null;
+              UI.toast("這組意思不太對喔，再試一次！", "warn");
+              this.renderMatchingColumns(q);
+            }
+          };
+        });
+      },
+
+      showAcademyFeedback(isGood, html) {
+        const sess = Game.academySession;
+        const fb = document.getElementById("academy-feedback");
+        fb.className = `mt-3 p-3 rounded border text-sm ${isGood ? "bg-[#E8F5E9] border-[#1B5E20] text-[#1B5E20]" : "bg-[#FFEBEE] border-[#8B1E1E] text-[#8B1E1E]"}`;
+        fb.innerHTML = html;
+        fb.classList.remove("hidden");
+
+        document.getElementById("academy-progress").textContent = `第 ${sess.index + 1} / ${sess.questions.length} 題（本次已獲 ${sess.earnedOro} Oro）`;
+
+        const nextWrap = document.getElementById("academy-next-wrap");
+        const nextBtn = document.getElementById("academy-next-btn");
+        nextWrap.classList.remove("hidden");
+
+        if (sess.index + 1 < sess.questions.length) {
+          nextBtn.textContent = "下一題 →";
+          nextBtn.onclick = () => {
+            AudioEngine.playClick();
+            sess.index += 1;
+            this.renderAcademyQuestion();
+          };
+        } else {
+          nextBtn.textContent = `✓ 完成學院課程 (領取總計 ${sess.earnedOro} Oro)`;
+          nextBtn.onclick = () => Game.completeAcademySession();
+        }
+      },
+
+      renderPalabraModal(word) {
+        const s = Game.state;
+        const year = Math.floor((s.turn - 1) / 12) + 1;
+        const month = ((s.turn - 1) % 12) + 1;
+        document.getElementById("palabra-month-tag").textContent = `Año ${year} · Mes ${month}（第 ${s.turn} 回合）`;
+        document.getElementById("palabra-category").textContent = word.cat;
+        document.getElementById("palabra-es").textContent = word.es;
+        document.getElementById("palabra-syllables").textContent = `重音音節：${word.syllables}`;
+        document.getElementById("palabra-zh").textContent = word.zh;
+        document.getElementById("palabra-usage").textContent = word.usage;
+        document.getElementById("palabra-speak-btn").onclick = () => SpeechEngine.speak(word.es);
+      },
+
+      renderNotebook(filterCat = "all") {
+        const unlockedIds = Game.state.learnedPalabras;
+        const words = GAME_DATA.PALABRAS_DEL_MES.filter(w => unlockedIds.includes(w.id));
+        const cats = ["all", ...new Set(GAME_DATA.PALABRAS_DEL_MES.map(w => w.cat))];
+
+        document.getElementById("notebook-filters").innerHTML = cats.map(c => `
+          <button onclick="UI.renderNotebook('${c}')"
+                  class="px-2.5 py-1 rounded text-xs font-bold border ${filterCat === c ? "bg-[#3E2723] text-[#F4ECD8] border-[#3E2723]" : "action-btn"}">
+            ${c === "all" ? `全部已學 (${words.length}/${GAME_DATA.PALABRAS_DEL_MES.length})` : c}
+          </button>
+        `).join("");
+
+        const filtered = filterCat === "all" ? words : words.filter(w => w.cat === filterCat);
+        const listEl = document.getElementById("notebook-list");
+
+        if (filtered.length === 0) {
+          listEl.innerHTML = `<div class="col-span-2 text-center text-xs text-[#5D4037] py-6">此分類尚未解鎖句卡，每推進一個月即可解鎖新的實用西語句卡！</div>`;
+          return;
+        }
+
+        listEl.innerHTML = filtered.map(w => `
+          <div class="parchment-sub p-3 flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-[10px] font-bold text-[#8B1E1E]">${w.cat}</span>
+                <button onclick="SpeechEngine.speak('${w.es.replace(/'/g, "\\'")}')" class="speak-pill">🔊 發音</button>
+              </div>
+              <div class="font-bold text-base text-[#3E2723] mt-1">${w.es}</div>
+              <div class="stress-hint inline-block mt-0.5">${w.syllables}</div>
+              <div class="font-bold text-sm text-[#1B5E20] mt-1">${w.zh}</div>
+            </div>
+            <div class="text-[11px] text-[#5D4037] mt-2 pt-1.5 border-t border-[#9E7B16]/25">${w.usage}</div>
+          </div>
+        `).join("");
+      },
+
+      renderEndGame(isVictory) {
+        const s = Game.state;
+        const seal = document.getElementById("endgame-seal");
+        const title = document.getElementById("endgame-title");
+        const sub = document.getElementById("endgame-subtitle");
+
+        if (isVictory) {
+          seal.className = "guild-seal w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-3 text-3xl";
+          seal.textContent = "👑";
+          title.textContent = "商業霸主 · Maestro del Comercio";
+          sub.textContent = `¡Felicidades! 你在第 ${s.turn} 回合即統一五大城鎮商會分部，並累積超過 10,000 金幣，寫下黃金商路傳奇！`;
+        } else {
+          seal.className = "wax-seal w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-3 text-3xl";
+          seal.textContent = "⌛";
+          title.textContent = "三年期滿 · Fin de la Expedición";
+          sub.textContent = "36 回合遠征圓滿落幕！你已累積寶貴的商道經驗與西班牙語實力，隨時可以再啟新局挑戰霸主稱號。";
+        }
+
+        document.getElementById("endgame-stats").innerHTML = `
+          <div><span class="text-[#5D4037]">商隊領袖</span><br><strong class="text-sm">${Game.getLeader().name}</strong></div>
+          <div><span class="text-[#5D4037]">歷經回合</span><br><strong class="text-sm">${s.turn} / ${Game.MAX_TURNS} 月</strong></div>
+          <div><span class="text-[#5D4037]">最終金幣 (Oro)</span><br><strong class="text-sm text-[#7C5E0B]">${s.oro.toLocaleString()} Oro</strong></div>
+          <div><span class="text-[#5D4037]">商會分部</span><br><strong class="text-sm text-[#1B5E20]">${Game.getBranchCount()} / ${GAME_DATA.CITIES.length} 座</strong></div>
+          <div><span class="text-[#5D4037]">最終聲望 (Fama)</span><br><strong class="text-sm">${s.fama}</strong></div>
+          <div><span class="text-[#5D4037]">學院答對題數</span><br><strong class="text-sm">${s.quizCorrectCount} 題</strong></div>
+        `;
+      }
+    };
+
+    // Boot
+    window.addEventListener("DOMContentLoaded", () => Game.init());
+  </script>
+</body>
+</html>
